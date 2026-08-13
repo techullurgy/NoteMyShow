@@ -1,0 +1,219 @@
+name: Build and Publish NoteMyShow Services
+
+on:
+  workflow_dispatch:
+    inputs:
+      gateway-service:
+        description: 'Build & Publish gateway-service'
+        type: boolean
+        default: false
+      auth-service:
+        description: 'Build & Publish auth-service'
+        type: boolean
+        default: false
+      user-service:
+        description: 'Build & Publish user-service'
+        type: boolean
+        default: false
+      movie-service:
+        description: 'Build & Publish movie-service'
+        type: boolean
+        default: false
+      theatre-service:
+        description: 'Build & Publish theatre-service'
+        type: boolean
+        default: false
+      show-service:
+        description: 'Build & Publish show-service'
+        type: boolean
+        default: false
+      booking-service:
+        description: 'Build & Publish booking-service'
+        type: boolean
+        default: false
+      payment-service:
+        description: 'Build & Publish payment-service'
+        type: boolean
+        default: false
+      notification-service:
+        description: 'Build & Publish notification-service'
+        type: boolean
+        default: false
+
+jobs:
+  determine-services:
+    name: Determine Services to Build
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      has_services: ${{ steps.set-matrix.outputs.has_services }}
+    steps:
+      - name: Create Service List
+        id: set-matrix
+        run: |
+          SERVICES=()
+          if [ "${{ inputs.gateway-service }}" = "true" ]; then SERVICES+=("gateway-service"); fi
+          if [ "${{ inputs.auth-service }}" = "true" ]; then SERVICES+=("auth-service"); fi
+          if [ "${{ inputs.user-service }}" = "true" ]; then SERVICES+=("user-service"); fi
+          if [ "${{ inputs.movie-service }}" = "true" ]; then SERVICES+=("movie-service"); fi
+          if [ "${{ inputs.theatre-service }}" = "true" ]; then SERVICES+=("theatre-service"); fi
+          if [ "${{ inputs.show-service }}" = "true" ]; then SERVICES+=("show-service"); fi
+          if [ "${{ inputs.booking-service }}" = "true" ]; then SERVICES+=("booking-service"); fi
+          if [ "${{ inputs.payment-service }}" = "true" ]; then SERVICES+=("payment-service"); fi
+          if [ "${{ inputs.notification-service }}" = "true" ]; then SERVICES+=("notification-service"); fi
+
+          if [ ${#SERVICES[@]} -eq 0 ]; then
+            echo "matrix=[]" >> $GITHUB_OUTPUT
+            echo "has_services=false" >> $GITHUB_OUTPUT
+          else
+            JSON_ARRAY=$(echo "${SERVICES[@]}" | jq -R -c 'split(" ")')
+            echo "matrix=${JSON_ARRAY}" >> $GITHUB_OUTPUT
+            echo "has_services=true" >> $GITHUB_OUTPUT
+          fi
+
+  build-services:
+    name: Build Services
+    needs: determine-services
+    if: ${{ needs.determine-services.outputs.has_services == 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        service: ${{ fromJson(needs.determine-services.outputs.matrix) }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Project Version
+        id: get_version
+        run: |
+          echo "version=1.0.0" >> $GITHUB_OUTPUT
+
+      - name: Build Service Image
+        uses: docker/build-push-action@v5
+        with:
+          context: notemyshow-backend
+          file: notemyshow-backend/${{ matrix.service }}/Dockerfile
+          tags: notemyshow-${{ matrix.service }}:${{ steps.get_version.outputs.version }}
+          outputs: type=docker,dest=/tmp/${{ matrix.service }}.tar
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Upload Image Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-${{ matrix.service }}
+          path: /tmp/${{ matrix.service }}.tar
+          retention-days: 1
+
+  publish-services:
+    name: Publish Services
+    needs: [determine-services, build-services]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ${{ fromJson(needs.determine-services.outputs.matrix) }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Log in to DockerHub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: Download Image Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: image-${{ matrix.service }}
+          path: /tmp/image-${{ matrix.service }}
+
+      - name: Load, Tag and Push Image
+        id: push_image
+        run: |
+          VERSION=1.0.0
+          DOCKER_USER=${{ vars.DOCKERHUB_USERNAME }}
+          
+          docker load -i /tmp/image-${{ matrix.service }}/${{ matrix.service }}.tar
+          
+          docker tag notemyshow-${{ matrix.service }}:${VERSION} ${DOCKER_USER}/notemyshow-${{ matrix.service }}:${VERSION}
+          docker tag notemyshow-${{ matrix.service }}:${VERSION} ${DOCKER_USER}/notemyshow-${{ matrix.service }}:latest
+          
+          docker push ${DOCKER_USER}/notemyshow-${{ matrix.service }}:${VERSION}
+          docker push ${DOCKER_USER}/notemyshow-${{ matrix.service }}:latest
+          
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' ${DOCKER_USER}/notemyshow-${{ matrix.service }}:${VERSION} | cut -d'@' -f2)
+          echo "digest=${DIGEST}" >> $GITHUB_OUTPUT
+
+      - name: Save and Print Image Digest SHA
+        run: |
+          echo "Successfully published notemyshow-${{ matrix.service }}!"
+          echo "Image SHA Digest: ${{ steps.push_image.outputs.digest }}"
+          mkdir -p digest-out
+          echo "${{ steps.push_image.outputs.digest }}" > digest-out/digest.txt
+
+      - name: Upload Digest Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.service }}
+          path: digest-out/digest.txt
+
+  update-gitops:
+    name: Update GitOps Helm Values
+    needs: publish-services
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download all digest artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: digests
+
+      - name: Update Helm values.yaml using yq
+        run: |
+          ls -R digests/
+          for service_dir in digests/digest-*; do
+            if [ -d "$service_dir" ]; then
+              service_name=$(basename "$service_dir" | sed 's/digest-//')
+              digest=$(cat "$service_dir"/digest.txt)
+              
+              case "$service_name" in
+                gateway-service) key="gateway" ;;
+                auth-service) key="auth" ;;
+                user-service) key="user" ;;
+                movie-service) key="movie" ;;
+                theatre-service) key="theatre" ;;
+                show-service) key="show" ;;
+                booking-service) key="booking" ;;
+                payment-service) key="payment" ;;
+                notification-service) key="notification" ;;
+                *) echo "Unknown service: $service_name"; continue ;;
+              esac
+              
+              echo "Updating $service_name -> .$key.image.sha with $digest"
+              yq -i ".${key}.image.sha = \"${digest}\"" notemyshow-deployments/kubernetes/helm/values.yaml
+            fi
+          done
+
+      - name: Commit and push updates
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add notemyshow-deployments/kubernetes/helm/values.yaml
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: auto-update image digests [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
