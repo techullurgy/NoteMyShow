@@ -1,0 +1,5 @@
+include:
+  - docker-composes/infra/consul-docker-compose.yaml
+  - docker-composes/infra/vault-dev-docker-compose.yaml
+  - docker-composes/infra/stripe-dev-webhook-docker-compose.yaml
+  - docker-composes/infra/kafka-dev-docker-compose.yaml

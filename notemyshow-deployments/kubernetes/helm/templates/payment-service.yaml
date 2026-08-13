@@ -1,0 +1,57 @@
+{{- if .Values.payment.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-payment-service
+  labels:
+    app: {{ .Release.Name }}-payment-service
+spec:
+  replicas: {{ .Values.payment.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-payment-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-payment-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.payment.image.repository }}:{{ .Values.payment.image.tag }}"
+          imagePullPolicy: {{ .Values.payment.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.payment.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "payment-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.payment.service.port }}"
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.global.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.postgresql.env.POSTGRES_USER }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.postgresql.env.POSTGRES_PASSWORD }}"
+            - name: STRIPE_API_KEY
+              value: "sk_test_mock_stripe_key"
+          resources:
+            {{- toYaml .Values.payment.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-payment-service
+  labels:
+    app: {{ .Release.Name }}-payment-service
+spec:
+  type: {{ .Values.payment.service.type }}
+  ports:
+    - port: {{ .Values.payment.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-payment-service
+{{- end }}

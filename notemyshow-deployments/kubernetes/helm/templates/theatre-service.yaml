@@ -1,0 +1,57 @@
+{{- if .Values.theatre.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-theatre-service
+  labels:
+    app: {{ .Release.Name }}-theatre-service
+spec:
+  replicas: {{ .Values.theatre.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-theatre-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-theatre-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.theatre.image.repository }}:{{ .Values.theatre.image.tag }}"
+          imagePullPolicy: {{ .Values.theatre.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.theatre.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "theatre-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.theatre.service.port }}"
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.global.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.postgresql.env.POSTGRES_USER }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.postgresql.env.POSTGRES_PASSWORD }}"
+            - name: SPRING_DATA_MONGODB_URI
+              value: "{{ .Values.global.mongoUrl }}"
+          resources:
+            {{- toYaml .Values.theatre.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-theatre-service
+  labels:
+    app: {{ .Release.Name }}-theatre-service
+spec:
+  type: {{ .Values.theatre.service.type }}
+  ports:
+    - port: {{ .Values.theatre.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-theatre-service
+{{- end }}

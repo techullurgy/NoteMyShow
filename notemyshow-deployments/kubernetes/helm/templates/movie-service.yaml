@@ -1,0 +1,55 @@
+{{- if .Values.movie.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-movie-service
+  labels:
+    app: {{ .Release.Name }}-movie-service
+spec:
+  replicas: {{ .Values.movie.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-movie-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-movie-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.movie.image.repository }}:{{ .Values.movie.image.tag }}"
+          imagePullPolicy: {{ .Values.movie.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.movie.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "movie-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.movie.service.port }}"
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.global.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.postgresql.env.POSTGRES_USER }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.postgresql.env.POSTGRES_PASSWORD }}"
+          resources:
+            {{- toYaml .Values.movie.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-movie-service
+  labels:
+    app: {{ .Release.Name }}-movie-service
+spec:
+  type: {{ .Values.movie.service.type }}
+  ports:
+    - port: {{ .Values.movie.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-movie-service
+{{- end }}

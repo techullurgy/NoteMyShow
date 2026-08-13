@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: show-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8081/oauth2/jwks

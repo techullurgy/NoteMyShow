@@ -1,0 +1,55 @@
+{{- if .Values.user.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-user-service
+  labels:
+    app: {{ .Release.Name }}-user-service
+spec:
+  replicas: {{ .Values.user.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-user-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-user-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.user.image.repository }}:{{ .Values.user.image.tag }}"
+          imagePullPolicy: {{ .Values.user.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.user.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "user-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.user.service.port }}"
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.global.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.postgresql.env.POSTGRES_USER }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.postgresql.env.POSTGRES_PASSWORD }}"
+          resources:
+            {{- toYaml .Values.user.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-user-service
+  labels:
+    app: {{ .Release.Name }}-user-service
+spec:
+  type: {{ .Values.user.service.type }}
+  ports:
+    - port: {{ .Values.user.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-user-service
+{{- end }}

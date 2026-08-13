@@ -1,0 +1,13 @@
+services:
+  vault-prod:
+    image: hashicorp/vault:1.21
+    container_name: vault-prod
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./vault/config:/vault/config
+      - ./temp/data:/vault/data
+    cap_add:
+      - IPC_LOCK
+    command: server -config=/vault/config/vault.hcl
+    restart: unless-stopped

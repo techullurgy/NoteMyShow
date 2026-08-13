@@ -1,0 +1,39 @@
+# Gradle build outputs & cache
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+**/out/
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+**/logs/
+hs_err_pid*
+
+# Local configuration & environment / secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Database / Local H2 files
+*.db
+*.mv.db
+*.trace.db

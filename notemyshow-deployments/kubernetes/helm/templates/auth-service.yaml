@@ -1,0 +1,49 @@
+{{- if .Values.auth.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-auth-service
+  labels:
+    app: {{ .Release.Name }}-auth-service
+spec:
+  replicas: {{ .Values.auth.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-auth-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-auth-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.auth.image.repository }}:{{ .Values.auth.image.tag }}"
+          imagePullPolicy: {{ .Values.auth.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.auth.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "auth-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.auth.service.port }}"
+          resources:
+            {{- toYaml .Values.auth.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-auth-service
+  labels:
+    app: {{ .Release.Name }}-auth-service
+spec:
+  type: {{ .Values.auth.service.type }}
+  ports:
+    - port: {{ .Values.auth.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-auth-service
+{{- end }}

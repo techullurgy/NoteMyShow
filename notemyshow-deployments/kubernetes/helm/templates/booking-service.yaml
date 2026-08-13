@@ -1,0 +1,63 @@
+{{- if .Values.booking.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-booking-service
+  labels:
+    app: {{ .Release.Name }}-booking-service
+spec:
+  replicas: {{ .Values.booking.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-booking-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-booking-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.booking.image.repository }}:{{ .Values.booking.image.tag }}"
+          imagePullPolicy: {{ .Values.booking.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.booking.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "booking-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.booking.service.port }}"
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.global.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.postgresql.env.POSTGRES_USER }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.postgresql.env.POSTGRES_PASSWORD }}"
+            - name: SERVICES_USER_URL
+              value: "http://{{ .Release.Name }}-user-service:8082"
+            - name: SERVICES_MOVIE_URL
+              value: "http://{{ .Release.Name }}-movie-service:8083"
+            - name: SERVICES_SHOW_URL
+              value: "http://{{ .Release.Name }}-show-service:8085"
+            - name: SERVICES_PAYMENT_URL
+              value: "http://{{ .Release.Name }}-payment-service:8087"
+          resources:
+            {{- toYaml .Values.booking.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-booking-service
+  labels:
+    app: {{ .Release.Name }}-booking-service
+spec:
+  type: {{ .Values.booking.service.type }}
+  ports:
+    - port: {{ .Values.booking.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-booking-service
+{{- end }}

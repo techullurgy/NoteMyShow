@@ -1,0 +1,31 @@
+services:
+
+  stripe-dev-webhook:
+    container_name: stripe-dev
+
+    build:
+      context: ../../
+      dockerfile: Dockerfiles/infra/custom-stripe-dev.Dockerfile
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
+      - STRIPE_WEBHOOK_LISTENER_URI=${STRIPE_WEBHOOK_LISTENER_URI}
+      - STRIPE_VAULT_ENDPOINT_PATH=${STRIPE_VAULT_ENDPOINT_PATH}
+      - VAULT_ADDR=${VAULT_DEV_ADDR}
+      - VAULT_TOKEN=${VAULT_DEV_TOKEN}
+    depends_on:
+      vault-dev:
+        condition: service_healthy
+
+    healthcheck:
+      test: [
+          "CMD-SHELL",
+          "curl -fsS -H \"X-Vault-Token: $$VAULT_TOKEN\" $$VAULT_ADDR/v1/secret/data/$STRIPE_VAULT_ENDPOINT_PATH | jq -e '.data.data | to_entries[] | select(.key | test(\"^stripe\\\\.\"))' > /dev/null"
+      ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

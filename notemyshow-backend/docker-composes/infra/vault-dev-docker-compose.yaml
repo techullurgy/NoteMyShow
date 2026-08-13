@@ -1,0 +1,23 @@
+services:
+  vault-dev:
+    container_name: vault-dev
+
+    build:
+      context: ../../
+      dockerfile: Dockerfiles/infra/custom-vault-dev.Dockerfile
+
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_TOKEN}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    cap_add:
+      - IPC_LOCK
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8200/v1/sys/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+#    command:
+#      - "server"
+#      - "-dev"

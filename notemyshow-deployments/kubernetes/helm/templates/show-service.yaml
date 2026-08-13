@@ -1,0 +1,61 @@
+{{- if .Values.show.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-show-service
+  labels:
+    app: {{ .Release.Name }}-show-service
+spec:
+  replicas: {{ .Values.show.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-show-service
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-show-service
+    spec:
+      containers:
+        - name: main
+          image: "{{ .Values.show.image.repository }}:{{ .Values.show.image.tag }}"
+          imagePullPolicy: {{ .Values.show.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.show.service.port }}
+              protocol: TCP
+          env:
+            - name: SPRING_APPLICATION_NAME
+              value: "show-service"
+            - name: SERVER_PORT
+              value: "{{ .Values.show.service.port }}"
+            - name: SPRING_DATASOURCE_URL
+              value: "{{ .Values.global.postgresUrl }}"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "{{ .Values.postgresql.env.POSTGRES_USER }}"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "{{ .Values.postgresql.env.POSTGRES_PASSWORD }}"
+            - name: SPRING_DATA_MONGODB_URI
+              value: "{{ .Values.global.mongoUrl }}"
+            - name: SPRING_DATA_REDIS_HOST
+              value: "{{ .Values.global.redisHost }}"
+            - name: SPRING_DATA_REDIS_PORT
+              value: "{{ .Values.global.redisPort }}"
+          resources:
+            {{- toYaml .Values.show.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-show-service
+  labels:
+    app: {{ .Release.Name }}-show-service
+spec:
+  type: {{ .Values.show.service.type }}
+  ports:
+    - port: {{ .Values.show.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ .Release.Name }}-show-service
+{{- end }}
