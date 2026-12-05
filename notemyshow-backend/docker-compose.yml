@@ -1,5 +1,6 @@
+# Local stack: data stores + every service. `docker compose up -d --build` from notemyshow-backend.
+# For IDE development run only the stores: `docker compose -f docker-composes/datastores-docker-compose.yaml up -d`.
+# The legacy Consul/Vault/Kafka files under docker-composes/infra are no longer needed by the services.
 include:
-  - docker-composes/infra/consul-docker-compose.yaml
-  - docker-composes/infra/vault-dev-docker-compose.yaml
-  - docker-composes/infra/stripe-dev-webhook-docker-compose.yaml
-  - docker-composes/infra/kafka-dev-docker-compose.yaml
+  - docker-composes/datastores-docker-compose.yaml
+  - docker-composes/services-docker-compose.yaml

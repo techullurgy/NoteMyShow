@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class ShowServiceApplication
 
 fun main(args: Array<String>) {
-	runApplication<ShowServiceApplication>(*args)
+    runApplication<ShowServiceApplication>(*args)
 }

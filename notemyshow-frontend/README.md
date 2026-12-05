@@ -1,35 +1,60 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+# NoteMyShow clients
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+One Compose Multiplatform codebase (`shared/`) with Android (`androidApp/`), iOS (`iosApp/`) and
+Desktop (`desktopApp/`) launchers. A web app (`webApp/`) is also built. The brand colour is `#FD5200`,
+and there are light and dark themes.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Architecture
 
-### Running the apps
+```
+shared/src/commonMain/kotlin/com/techullurgy/notemyshow/
+  app/        App root, Koin start-up, Navigation 3 graphs (auth / main), transitions
+  core/       designsystem (atoms → molecules → organisms), mvi, navigation, network (Ktor),
+              result, storage, viewmodel helpers
+  feature/    auth · catalog (home, movies, theatres, details) · booking (shows, seats,
+              checkout, payment result) · profile
+              each split into domain / data / presentation
+```
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+- **Unidirectional data flow (MVI):** every screen has a `State`, `Intent` and one-off `Effect`.
+  ViewModels expose `StateFlow`.
+- **Component-scoped ViewModels:** components get their own ViewModel through
+  `rememberViewModelStoreOwner`, inside a `KoinScope`. `rememberSaveableStateHolder` keeps
+  per-tab state.
+- **Adaptive layouts:**
+  - `NavigationSuiteScaffold` switches between a bottom bar and a rail.
+  - The list-detail scene strategy (Navigation 3 + Material Adaptive) shows cinemas beside their details.
+  - Grid and FlexBox reflow the content.
+- **Shared contract:** DTOs, `ApiRoutes`, `SeatLayoutRules` (contiguous auto-fill and pricing) and
+  `BookingPricing` come from `../notemyshow-common`, so the backend computes the same values.
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+## Demo data vs backend
 
----
+The apps start with in-memory repositories (`AppConfig.useDemoData = true`). These cover the whole
+journey: the OTP is `123456`, and payment uses a test sheet that can succeed or fail.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform/#compose-multiplatform),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+To use the backend (`docker compose up` in `notemyshow-backend`):
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+| App | How to point it at the backend |
+|---|---|
+| Desktop | Pass `-Dnms.demo=false -Dnms.baseUrl=http://localhost:8080` |
+| Android | Set `NoteMyShowApplication.USE_DEMO_DATA = false`. The emulator reaches the host at `10.0.2.2:8080` |
+| iOS | Pass `useDemoData = false` to `initKoin` |
+
+## Build and test
+
+```bash
+gradle :shared:jvmTest
+```
+
+Runs the ViewModel and use-case tests (Mokkery mocks plus fakes).
+
+```bash
+gradle :androidApp:assembleDebug
+```
+
+```bash
+gradle :desktopApp:run
+```
+
+To build for iOS, open `iosApp/iosApp.xcodeproj` in Xcode.

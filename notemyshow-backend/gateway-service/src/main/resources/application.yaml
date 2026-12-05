@@ -1,3 +1,54 @@
+# Single public entry point. Only /api/v1 routes are exposed; /internal routes are never forwarded,
+# and a client-supplied internal token header is always stripped.
+server:
+  port: ${SERVER_PORT:8080}
+services:
+  auth: ${SERVICES_AUTH:http://localhost:8081}
+  user: ${SERVICES_USER:http://localhost:8082}
+  movie: ${SERVICES_MOVIE:http://localhost:8083}
+  theatre: ${SERVICES_THEATRE:http://localhost:8084}
+  show: ${SERVICES_SHOW:http://localhost:8085}
+  booking: ${SERVICES_BOOKING:http://localhost:8086}
+  payment: ${SERVICES_PAYMENT:http://localhost:8087}
 spring:
   application:
     name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - RemoveRequestHeader=X-Internal-Token
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: ${CORS_ORIGINS:*}
+                allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowed-headers: ["*"]
+          routes:
+            - id: auth
+              uri: ${services.auth}
+              predicates: [Path=/api/v1/auth/**]
+            - id: users
+              uri: ${services.user}
+              predicates: [Path=/api/v1/users/**,/api/v1/cities]
+            - id: movies
+              uri: ${services.movie}
+              predicates: [Path=/api/v1/movies,/api/v1/movies/**]
+            - id: theatres
+              uri: ${services.theatre}
+              predicates: [Path=/api/v1/theatres,/api/v1/theatres/**]
+            - id: shows
+              uri: ${services.show}
+              predicates: [Path=/api/v1/shows,/api/v1/shows/**]
+            - id: bookings
+              uri: ${services.booking}
+              predicates: [Path=/api/v1/bookings,/api/v1/bookings/**]
+            - id: payments
+              uri: ${services.payment}
+              predicates: [Path=/api/v1/payments/**]
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

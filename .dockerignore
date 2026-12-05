@@ -1,0 +1,9 @@
+# Images are built from the repository root; only the backend, common and version catalogs are needed.
+**/build
+**/.gradle
+**/.kotlin
+**/local.properties
+.git
+notemyshow-frontend
+notemyshow-deployments
+*.md

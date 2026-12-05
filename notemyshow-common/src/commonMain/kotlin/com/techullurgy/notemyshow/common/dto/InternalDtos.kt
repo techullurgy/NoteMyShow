@@ -54,3 +54,11 @@ data class NotificationCommand(
     val params: Map<String, String> = emptyMap(),
     val userId: String? = null
 )
+
+/** auth-service → user-service: creates the profile that owns name, contact details and flags. */
+@Serializable
+data class CreateUserCommand(val name: String, val email: String, val phone: String)
+
+/** auth-service → user-service: records a contact channel proven by a one-time code. */
+@Serializable
+data class MarkVerifiedCommand(val channel: OtpChannel)

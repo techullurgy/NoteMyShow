@@ -4,7 +4,7 @@ import com.techullurgy.notemyshow.core.result.AppResult
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.storage.InMemoryKeyValueStorage
 import com.techullurgy.notemyshow.core.storage.PreferencesStore
-import com.techullurgy.notemyshow.feature.catalog.data.demo.DemoCatalog
+import com.techullurgy.notemyshow.common.sample.SampleCatalog
 import com.techullurgy.notemyshow.feature.catalog.domain.MovieRepository
 import com.techullurgy.notemyshow.feature.catalog.domain.ObserveSelectedCityUseCase
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.NowShowingViewModel
@@ -32,7 +32,7 @@ class CityScopedListViewModelTest {
     @Test
     fun loadsWhenMainDispatchesImmediately() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
-        val movies = mock<MovieRepository> { everySuspend { nowShowing(any()) } returns AppResult.Success(DemoCatalog.movies) }
+        val movies = mock<MovieRepository> { everySuspend { nowShowing(any()) } returns AppResult.Success(SampleCatalog.movies) }
 
         val vm = NowShowingViewModel(ObserveSelectedCityUseCase(PreferencesStore(InMemoryKeyValueStorage())), movies)
 

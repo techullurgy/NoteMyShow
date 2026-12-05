@@ -8,6 +8,20 @@ The application demonstrates modern mobile development, complex custom UI implem
 
 ---
 
+# Repository layout
+
+| Folder | What it is | Start here |
+|---|---|---|
+| `notemyshow-common` | Kotlin Multiplatform contract shared by the clients and backend: DTOs, `ApiRoutes`, seat rules, pricing, sample catalogue | – |
+| `notemyshow-frontend` | Compose Multiplatform app for Android, iOS and Desktop | [`notemyshow-frontend/README.md`](notemyshow-frontend/README.md) |
+| `notemyshow-backend` | Spring Boot 4 WebFlux microservices | [`notemyshow-backend/README.md`](notemyshow-backend/README.md) |
+| `notemyshow-deployments` | Helm chart and infrastructure | – |
+
+The clients run on built-in demo data by default, so no backend is needed to try them. Images are
+built from the repository root, for example `docker build -f notemyshow-backend/show-service/Dockerfile .`.
+
+---
+
 # Features
 
 ## Movie Discovery

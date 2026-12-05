@@ -1,0 +1,6 @@
+nms:
+  security:
+    jwt-secret: test-secret-test-secret-test-secret-0123
+    internal-token: test-internal
+    public-paths:
+      - /api/v1/public/**

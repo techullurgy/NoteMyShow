@@ -1,8 +1,24 @@
+server:
+  port: ${SERVER_PORT:8084}
 spring:
   application:
     name: theatre-service
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:postgresql://localhost:5432/notemyshow_theatres}
+    username: ${POSTGRES_USER:notemyshow}
+    password: ${POSTGRES_PASSWORD:notemyshow}
+  sql:
+    init:
+      mode: always
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/notemyshow_theatres}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/notemyshow_theatres}
+nms:
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://localhost:8081/oauth2/jwks
+    jwt-secret: ${JWT_SECRET:local-dev-secret-local-dev-secret-0123456789}
+    internal-token: ${INTERNAL_TOKEN:local-internal-token}
+    public-paths:
+      - GET /api/v1/theatres
+      - GET /api/v1/theatres/**

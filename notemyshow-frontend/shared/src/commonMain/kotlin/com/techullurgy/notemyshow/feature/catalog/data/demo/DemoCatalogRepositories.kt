@@ -1,5 +1,7 @@
 package com.techullurgy.notemyshow.feature.catalog.data.demo
 
+import com.techullurgy.notemyshow.common.sample.SampleSeatLayouts
+import com.techullurgy.notemyshow.common.sample.SampleCatalog
 import com.techullurgy.notemyshow.common.core.SeatLayoutRules
 import com.techullurgy.notemyshow.common.core.SeatState
 import com.techullurgy.notemyshow.common.dto.CityDto
@@ -28,20 +30,20 @@ private suspend fun <T> demo(value: T?): AppResult<T> {
 }
 
 class DemoCityRepository : CityRepository {
-    override suspend fun cities(): AppResult<List<CityDto>> = demo(DemoCatalog.cities)
+    override suspend fun cities(): AppResult<List<CityDto>> = demo(SampleCatalog.cities)
 }
 
 class DemoMovieRepository : MovieRepository {
-    override suspend fun nowShowing(cityId: String): AppResult<List<MovieSummaryDto>> = demo(DemoCatalog.movies)
-    override suspend fun details(movieId: String): AppResult<MovieDetailsDto> = demo(DemoCatalog.movieDetails(movieId))
+    override suspend fun nowShowing(cityId: String): AppResult<List<MovieSummaryDto>> = demo(SampleCatalog.movies)
+    override suspend fun details(movieId: String): AppResult<MovieDetailsDto> = demo(SampleCatalog.movieDetails(movieId))
 }
 
 class DemoTheatreRepository : TheatreRepository {
     override suspend fun theatres(cityId: String): AppResult<List<TheatreSummaryDto>> =
-        demo(DemoCatalog.theatres.filter { it.cityId == cityId })
+        demo(SampleCatalog.theatres.filter { it.cityId == cityId })
 
     override suspend fun details(theatreId: String): AppResult<TheatreDetailsDto> =
-        demo(DemoCatalog.theatres.firstOrNull { it.id == theatreId }?.let { TheatreDetailsDto(it, DemoCatalog.screens(it.id)) })
+        demo(SampleCatalog.theatres.firstOrNull { it.id == theatreId }?.let { TheatreDetailsDto(it, SampleCatalog.screens(it.id)) })
 }
 
 /** Seats booked through the demo booking flow are remembered for the app session. */
@@ -57,7 +59,7 @@ class DemoShowRepository(private val ledger: DemoSeatLedger) : ShowRepository {
 
     override suspend fun showsForMovie(movieId: String, cityId: String, date: LocalDate): AppResult<List<TheatreShowsDto>> =
         demo(
-            DemoCatalog.theatres.filter { it.cityId == cityId }.mapNotNull { theatre ->
+            SampleCatalog.theatres.filter { it.cityId == cityId }.mapNotNull { theatre ->
                 val shows = DemoSchedule.showsFor(theatre.id, date).filter { it.movieId == movieId }
                 shows.takeIf { it.isNotEmpty() }?.let { TheatreShowsDto(theatre, it) }
             }
@@ -67,14 +69,14 @@ class DemoShowRepository(private val ledger: DemoSeatLedger) : ShowRepository {
         demo(
             DemoSchedule.showsFor(theatreId, date)
                 .groupBy { it.movieId }
-                .map { (movieId, shows) -> MovieShowsDto(DemoCatalog.movies.first { it.id == movieId }, shows) }
+                .map { (movieId, shows) -> MovieShowsDto(SampleCatalog.movies.first { it.id == movieId }, shows) }
         )
 
     override suspend fun seatLayout(showId: String): AppResult<ShowSeatLayoutDto> {
         val key = DemoSchedule.parse(showId) ?: return demo(null)
         val show = DemoSchedule.toShow(key)
-        val template = DemoSeatLayouts.forScreen(key.screen)
-        val occupied = DemoSeatLayouts.occupancy(template.cells, showId.hashCode(), DemoSchedule.occupancyRatio(show.availability))
+        val template = SampleSeatLayouts.forScreen(key.screen)
+        val occupied = SampleSeatLayouts.occupancy(template.cells, showId.hashCode(), DemoSchedule.occupancyRatio(show.availability))
         val cells = SeatLayoutRules.withState(occupied, ledger.booked(showId), SeatState.Booked)
         return demo(
             ShowSeatLayoutDto(

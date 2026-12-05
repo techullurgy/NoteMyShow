@@ -3,7 +3,7 @@ package com.techullurgy.notemyshow.feature.catalog
 import com.techullurgy.notemyshow.core.result.AppResult
 import com.techullurgy.notemyshow.core.storage.InMemoryKeyValueStorage
 import com.techullurgy.notemyshow.core.storage.PreferencesStore
-import com.techullurgy.notemyshow.feature.catalog.data.demo.DemoCatalog
+import com.techullurgy.notemyshow.common.sample.SampleCatalog
 import com.techullurgy.notemyshow.feature.catalog.domain.MovieRepository
 import com.techullurgy.notemyshow.feature.catalog.domain.ObserveSelectedCityUseCase
 import com.techullurgy.notemyshow.feature.catalog.presentation.movies.MoviesAction
@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 class MoviesViewModelTest : MainDispatcherTest() {
     private val preferences = PreferencesStore(InMemoryKeyValueStorage())
     private val movies = mock<MovieRepository> {
-        everySuspend { nowShowing(any()) } returns AppResult.Success(DemoCatalog.movies)
+        everySuspend { nowShowing(any()) } returns AppResult.Success(SampleCatalog.movies)
     }
 
     @Test
@@ -48,6 +48,6 @@ class MoviesViewModelTest : MainDispatcherTest() {
         assertTrue(vm.state.value.visible.isNotEmpty())
         assertTrue(vm.state.value.visible.all { language in it.languages })
         vm.onAction(MoviesAction.ClearFilters)
-        assertEquals(DemoCatalog.movies.size, vm.state.value.visible.size)
+        assertEquals(SampleCatalog.movies.size, vm.state.value.visible.size)
     }
 }

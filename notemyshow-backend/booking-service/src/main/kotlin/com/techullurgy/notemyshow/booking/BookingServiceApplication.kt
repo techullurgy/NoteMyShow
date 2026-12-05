@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class BookingServiceApplication
 
 fun main(args: Array<String>) {
-	runApplication<BookingServiceApplication>(*args)
+    runApplication<BookingServiceApplication>(*args)
 }

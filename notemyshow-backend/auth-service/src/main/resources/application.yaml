@@ -1,3 +1,26 @@
+server:
+  port: ${SERVER_PORT:8081}
 spring:
   application:
     name: auth-service
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:postgresql://localhost:5432/notemyshow_auth}
+    username: ${POSTGRES_USER:notemyshow}
+    password: ${POSTGRES_PASSWORD:notemyshow}
+  sql:
+    init:
+      mode: always
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+nms:
+  auth:
+    admin-emails: ${ADMIN_EMAILS:}
+    user-service-url: ${SERVICES_USER:http://localhost:8082}
+    notification-service-url: ${SERVICES_NOTIFICATION:http://localhost:8088}
+  security:
+    jwt-secret: ${JWT_SECRET:local-dev-secret-local-dev-secret-0123456789}
+    internal-token: ${INTERNAL_TOKEN:local-internal-token}
+    public-paths:
+      - POST /api/v1/auth/**

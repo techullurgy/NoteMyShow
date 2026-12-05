@@ -1,8 +1,17 @@
+server:
+  port: ${SERVER_PORT:8083}
 spring:
   application:
     name: movie-service
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/notemyshow_movies}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/notemyshow_movies}
+nms:
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://localhost:8081/oauth2/jwks
+    jwt-secret: ${JWT_SECRET:local-dev-secret-local-dev-secret-0123456789}
+    internal-token: ${INTERNAL_TOKEN:local-internal-token}
+    public-paths:
+      - GET /api/v1/movies
+      - GET /api/v1/movies/*

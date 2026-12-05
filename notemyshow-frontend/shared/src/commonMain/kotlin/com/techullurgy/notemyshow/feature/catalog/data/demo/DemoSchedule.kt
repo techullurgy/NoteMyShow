@@ -1,5 +1,7 @@
 package com.techullurgy.notemyshow.feature.catalog.data.demo
 
+import com.techullurgy.notemyshow.common.sample.SampleSeatLayouts
+import com.techullurgy.notemyshow.common.sample.SampleCatalog
 import com.techullurgy.notemyshow.common.dto.ShowAvailability
 import com.techullurgy.notemyshow.common.dto.ShowDto
 import kotlinx.datetime.LocalDate
@@ -27,7 +29,7 @@ object DemoSchedule {
 
     /** Each screen runs one movie per day, rotating by theatre and date. */
     fun showsFor(theatreId: String, date: LocalDate): List<ShowDto> {
-        val movies = DemoCatalog.movies
+        val movies = SampleCatalog.movies
         return (0 until 3).flatMap { screen ->
             val movie = movies[abs(theatreId.hashCode() + screen * 3 + date.day) % movies.size]
             slots.indices
@@ -37,8 +39,8 @@ object DemoSchedule {
     }
 
     fun toShow(key: ShowKey): ShowDto {
-        val template = DemoSeatLayouts.forScreen(key.screen)
-        val screens = DemoCatalog.screens(key.theatreId)
+        val template = SampleSeatLayouts.forScreen(key.screen)
+        val screens = SampleCatalog.screens(key.theatreId)
         val hash = abs(key.id.hashCode())
         val format = when (key.screen) { 1 -> "IMAX"; 2 -> "4DX"; else -> "2D" }
         return ShowDto(
@@ -49,7 +51,7 @@ object DemoSchedule {
             screenName = screens[key.screen].name,
             startsAt = key.date.atTime(slots[key.slot]).toInstant(TimeZone.currentSystemDefault()),
             format = format,
-            language = DemoCatalog.movies.first { it.id == key.movieId }.languages.first(),
+            language = SampleCatalog.movies.first { it.id == key.movieId }.languages.first(),
             minPriceMinor = template.sections.minOf { it.priceMinor },
             currency = "INR",
             availability = ShowAvailability.entries[hash % ShowAvailability.entries.size],

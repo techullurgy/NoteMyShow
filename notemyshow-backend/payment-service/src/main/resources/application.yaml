@@ -1,8 +1,25 @@
+server:
+  port: ${SERVER_PORT:8087}
 spring:
   application:
     name: payment-service
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:postgresql://localhost:5432/notemyshow_payments}
+    username: ${POSTGRES_USER:notemyshow}
+    password: ${POSTGRES_PASSWORD:notemyshow}
+  sql:
+    init:
+      mode: always
+nms:
+  payments:
+    provider: ${PAYMENTS_PROVIDER:simulated}
+    test-mode: ${PAYMENTS_TEST_MODE:true}
+    stripe-secret-key: ${STRIPE_API_KEY:}
+    stripe-publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
+    stripe-webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    booking-service-url: ${SERVICES_BOOKING:http://localhost:8086}
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://localhost:8081/oauth2/jwks
+    jwt-secret: ${JWT_SECRET:local-dev-secret-local-dev-secret-0123456789}
+    internal-token: ${INTERNAL_TOKEN:local-internal-token}
+    public-paths:
+      - POST /api/v1/payments/webhooks/stripe

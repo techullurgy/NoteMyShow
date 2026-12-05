@@ -1,0 +1,17 @@
+# Build context is the repository root: the backend includes ../notemyshow-common and
+# ../gradle/app.versions.toml. From the root: docker build -f notemyshow-backend/booking-service/Dockerfile .
+FROM gradle:9.5.1-jdk21 AS build
+WORKDIR /workspace
+COPY gradle/*.toml gradle/
+COPY notemyshow-common notemyshow-common
+COPY notemyshow-backend notemyshow-backend
+RUN gradle --no-daemon -q -p notemyshow-backend :booking-service:bootJar \
+ && find notemyshow-backend/booking-service/build/libs -name '*.jar' ! -name '*-plain.jar' -exec cp {} /workspace/app.jar \;
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+USER app
+WORKDIR /app
+COPY --from=build /workspace/app.jar app.jar
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

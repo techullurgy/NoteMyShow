@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class TheatreServiceApplication
 
 fun main(args: Array<String>) {
-	runApplication<TheatreServiceApplication>(*args)
+    runApplication<TheatreServiceApplication>(*args)
 }

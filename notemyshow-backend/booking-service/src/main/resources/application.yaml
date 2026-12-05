@@ -1,8 +1,19 @@
+server:
+  port: ${SERVER_PORT:8086}
 spring:
   application:
     name: booking-service
+  cassandra:
+    contact-points: ${CASSANDRA_CONTACT_POINTS:localhost:9042}
+    local-datacenter: ${CASSANDRA_DC:datacenter1}
+    keyspace-name: ${CASSANDRA_KEYSPACE:notemyshow_bookings}
+    schema-action: create_if_not_exists
+nms:
+  bookings:
+    hold-minutes: 8
+    show-service-url: ${SERVICES_SHOW:http://localhost:8085}
+    payment-service-url: ${SERVICES_PAYMENT:http://localhost:8087}
+    notification-service-url: ${SERVICES_NOTIFICATION:http://localhost:8088}
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://localhost:8081/oauth2/jwks
+    jwt-secret: ${JWT_SECRET:local-dev-secret-local-dev-secret-0123456789}
+    internal-token: ${INTERNAL_TOKEN:local-internal-token}

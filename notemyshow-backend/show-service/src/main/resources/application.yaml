@@ -1,8 +1,30 @@
+server:
+  port: ${SERVER_PORT:8085}
 spring:
   application:
     name: show-service
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:postgresql://localhost:5432/notemyshow_shows}
+    username: ${POSTGRES_USER:notemyshow}
+    password: ${POSTGRES_PASSWORD:notemyshow}
+  sql:
+    init:
+      mode: always
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/notemyshow_shows}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/notemyshow_shows}
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+nms:
+  shows:
+    zone: ${SHOWS_ZONE:Asia/Kolkata}
+    theatre-service-url: ${SERVICES_THEATRE:http://localhost:8084}
+    movie-service-url: ${SERVICES_MOVIE:http://localhost:8083}
   security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: http://localhost:8081/oauth2/jwks
+    jwt-secret: ${JWT_SECRET:local-dev-secret-local-dev-secret-0123456789}
+    internal-token: ${INTERNAL_TOKEN:local-internal-token}
+    public-paths:
+      - GET /api/v1/shows/**

@@ -98,7 +98,7 @@ jobs:
       - name: Build Service Image
         uses: docker/build-push-action@v5
         with:
-          context: notemyshow-backend
+          context: .
           file: notemyshow-backend/${{ matrix.service }}/Dockerfile
           tags: notemyshow-${{ matrix.service }}:${{ steps.get_version.outputs.version }}
           outputs: type=docker,dest=/tmp/${{ matrix.service }}.tar
