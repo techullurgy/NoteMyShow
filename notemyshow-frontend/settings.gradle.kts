@@ -25,6 +25,11 @@ dependencyResolutionManagement {
         }
         mavenCentral()
     }
+    versionCatalogs {
+        create("libs") {
+            from(files("../gradle/app.versions.toml"))
+        }
+    }
 }
 
 plugins {
@@ -36,4 +41,5 @@ include(":desktopApp")
 include(":shared")
 include(":webApp")
 
-include(":common_lib")
+// Shared client/server contract (DTOs, seat layout wire format, API routes)
+includeBuild("../notemyshow-common")
