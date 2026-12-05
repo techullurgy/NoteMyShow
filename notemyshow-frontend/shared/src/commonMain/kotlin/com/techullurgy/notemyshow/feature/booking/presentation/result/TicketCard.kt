@@ -1,5 +1,6 @@
 package com.techullurgy.notemyshow.feature.booking.presentation.result
 
+import com.techullurgy.notemyshow.common.core.SeatLayoutRules
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,7 +35,7 @@ internal fun TicketCard(state: PaymentResultState, booking: BookingDto, modifier
             Text(state.movieTitle, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(state.theatreName, color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.show?.let { Text("${Formatters.time(it.startsAt)} · ${it.screenName} · ${it.format}") }
-            Text("Seats ${booking.seats.joinToString()}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text("Seats ${SeatLayoutRules.displayLabel(booking.seats)}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
         Perforation()
         Row(

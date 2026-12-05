@@ -1,5 +1,6 @@
 package com.techullurgy.notemyshow.feature.booking.presentation.checkout
 
+import com.techullurgy.notemyshow.common.core.SeatLayoutRules
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ internal fun TicketSummaryCard(state: CheckoutState, booking: BookingDto) {
                     }
                 }
                 Text(
-                    "Seats: ${booking.seats.joinToString()}",
+                    "Seats: ${SeatLayoutRules.displayLabel(booking.seats)}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )

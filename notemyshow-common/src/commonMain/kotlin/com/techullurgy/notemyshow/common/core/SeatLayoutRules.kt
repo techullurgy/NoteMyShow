@@ -34,4 +34,11 @@ object SeatLayoutRules {
         cells.map { cell ->
             if (cell is SeatLayoutCell.Seat && cell.name in seatNames) cell.copy(state = state) else cell
         }
+
+    /** Seat names as people read them: by row, then seat number ("L7, L8, L12"). */
+    fun displayLabel(seatNames: Collection<String>): String =
+        seatNames.sortedWith(
+            compareBy<String> { it.takeWhile(Char::isLetter) }
+                .thenBy { it.dropWhile(Char::isLetter).toIntOrNull() ?: Int.MAX_VALUE },
+        ).joinToString()
 }
