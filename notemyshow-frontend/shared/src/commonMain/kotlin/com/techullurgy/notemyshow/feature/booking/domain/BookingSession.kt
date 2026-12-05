@@ -2,31 +2,37 @@ package com.techullurgy.notemyshow.feature.booking.domain
 
 import com.techullurgy.notemyshow.common.dto.BookingDto
 import com.techullurgy.notemyshow.common.dto.ShowSeatLayoutDto
+import com.techullurgy.notemyshow.core.result.AppResult
+import com.techullurgy.notemyshow.core.result.onSuccess
+import com.techullurgy.notemyshow.feature.catalog.domain.ShowRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 
 /**
  * State shared by every step of one booking flow (seats → checkout → result).
- * Lives in the booking flow's Koin scope, so it is created when the flow opens and
- * dropped when the flow is popped.
+ *
+ * Lives in the booking flow's Koin scope. It is only a cache: every step can rebuild what it needs
+ * from ids in its route, so losing the scope (e.g. process death) never breaks the flow.
  */
-class BookingSession(val showId: String) {
+class BookingSession(
+    val showId: String,
+    val movieTitle: String,
+    val theatreName: String,
+    private val shows: ShowRepository,
+) {
+    val layout: StateFlow<ShowSeatLayoutDto?>
+        field = MutableStateFlow(null)
 
-    data class Snapshot(
-        val layout: ShowSeatLayoutDto? = null,
-        val movieTitle: String = "",
-        val theatreName: String = "",
-        val booking: BookingDto? = null,
-    )
+    val booking: StateFlow<BookingDto?>
+        field = MutableStateFlow(null)
 
-    val snapshot: StateFlow<Snapshot>
-        field = MutableStateFlow(Snapshot())
+    suspend fun refreshLayout(): AppResult<ShowSeatLayoutDto> =
+        shows.seatLayout(showId).onSuccess { layout.value = it }
 
-    fun onLayoutLoaded(layout: ShowSeatLayoutDto, movieTitle: String, theatreName: String) =
-        snapshot.update { it.copy(layout = layout, movieTitle = movieTitle, theatreName = theatreName) }
+    suspend fun layoutOrLoad(): AppResult<ShowSeatLayoutDto> =
+        layout.value?.let { AppResult.Success(it) } ?: refreshLayout()
 
-    fun onBookingCreated(booking: BookingDto) = snapshot.update { it.copy(booking = booking) }
-
-    fun onBookingUpdated(booking: BookingDto) = snapshot.update { it.copy(booking = booking) }
+    fun onBooking(booking: BookingDto) {
+        this.booking.value = booking
+    }
 }

@@ -23,7 +23,9 @@ suspend inline fun <reified T> safeCall(request: () -> HttpResponse): AppResult<
     }
     return if (response.status.isSuccess()) {
         try {
-            AppResult.Success(response.body<T>())
+            // Unit endpoints may answer 204 with no body.
+            @Suppress("UNCHECKED_CAST")
+            if (T::class == Unit::class) AppResult.Success(Unit as T) else AppResult.Success(response.body<T>())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

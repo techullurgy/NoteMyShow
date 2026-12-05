@@ -12,3 +12,7 @@ data class PaymentStatusDto(
     val status: PaymentStatus,
     val failureReason: String? = null
 )
+
+/** Body of [com.techullurgy.notemyshow.common.api.ApiRoutes.Payments.SIMULATE]. */
+@Serializable
+data class SimulatePaymentRequest(val succeeded: Boolean)

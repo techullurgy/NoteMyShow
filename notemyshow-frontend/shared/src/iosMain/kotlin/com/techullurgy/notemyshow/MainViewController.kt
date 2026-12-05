@@ -1,5 +1,9 @@
 package com.techullurgy.notemyshow
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.techullurgy.notemyshow.app.App
+import com.techullurgy.notemyshow.app.initKoin
 
-fun MainViewController() = ComposeUIViewController { App() }
+private val koinStarted by lazy { initKoin() }
+
+fun MainViewController() = ComposeUIViewController(configure = { koinStarted }) { App() }

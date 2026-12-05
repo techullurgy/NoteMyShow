@@ -10,18 +10,19 @@ import com.techullurgy.notemyshow.core.result.AppError
 import com.techullurgy.notemyshow.core.result.AppResult
 import com.techullurgy.notemyshow.core.storage.SessionStore
 import com.techullurgy.notemyshow.feature.booking.domain.BookingRepository
+import com.techullurgy.notemyshow.feature.booking.domain.PaymentSimulator
 import com.techullurgy.notemyshow.feature.catalog.data.demo.DemoSeatLedger
 import com.techullurgy.notemyshow.feature.catalog.domain.ShowRepository
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
 
-/** In-memory booking SAGA: lock → (simulated) pay → confirm on first status poll. */
+/** In-memory booking SAGA: lock → simulated payment webhook → confirm or fail. */
 class DemoBookingRepository(
     private val shows: ShowRepository,
     private val ledger: DemoSeatLedger,
     private val sessionStore: SessionStore,
     private val clock: AppClock,
-) : BookingRepository {
+) : BookingRepository, PaymentSimulator {
 
     private val bookings = mutableMapOf<String, BookingDto>()
     private var counter = 1
@@ -55,14 +56,24 @@ class DemoBookingRepository(
     override suspend fun get(bookingId: String): AppResult<BookingDto> {
         delay(600)
         val booking = bookings[bookingId] ?: return AppResult.Failure(AppError.NotFound)
-        if (booking.status == BookingStatus.PENDING_PAYMENT) {
-            // Simulates the Stripe webhook confirming the payment.
-            val confirmed = booking.copy(status = BookingStatus.CONFIRMED)
-            ledger.book(booking.showId, booking.seats)
-            bookings[bookingId] = confirmed
-            return AppResult.Success(confirmed)
+        if (booking.status == BookingStatus.PENDING_PAYMENT && clock.now() > booking.holdExpiresAt) {
+            return AppResult.Success(booking.copy(status = BookingStatus.EXPIRED).also { bookings[bookingId] = it })
         }
         return AppResult.Success(booking)
+    }
+
+    /** Plays the role of the Stripe webhook hitting the payment service. */
+    override suspend fun settle(paymentIntentId: String, succeeded: Boolean): AppResult<Unit> {
+        val booking = bookings.values.firstOrNull { it.payment?.paymentIntentId == paymentIntentId }
+            ?: return AppResult.Failure(AppError.NotFound)
+        if (booking.status != BookingStatus.PENDING_PAYMENT) return AppResult.Success(Unit)
+        bookings[booking.id] = if (succeeded) {
+            ledger.book(booking.showId, booking.seats)
+            booking.copy(status = BookingStatus.CONFIRMED)
+        } else {
+            booking.copy(status = BookingStatus.FAILED, failureReason = "Your bank declined the payment")
+        }
+        return AppResult.Success(Unit)
     }
 
     override suspend fun cancel(bookingId: String): AppResult<BookingDto> {

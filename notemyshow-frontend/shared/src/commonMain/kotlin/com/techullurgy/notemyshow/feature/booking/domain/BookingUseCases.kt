@@ -34,6 +34,10 @@ class AwaitBookingConfirmationUseCase(
     }
 }
 
+class GetBookingUseCase(private val repository: BookingRepository) {
+    suspend operator fun invoke(bookingId: String): AppResult<BookingDto> = repository.get(bookingId)
+}
+
 class CancelBookingUseCase(private val repository: BookingRepository) {
     suspend operator fun invoke(bookingId: String): AppResult<BookingDto> = repository.cancel(bookingId)
 }

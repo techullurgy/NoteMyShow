@@ -64,7 +64,10 @@ object ApiRoutes {
         const val ROOT = "$BASE/payments"
         const val STATUS = "$ROOT/booking/{bookingId}"
         const val WEBHOOK = "$ROOT/webhooks/stripe"
+        /** Test-mode only: settles an intent without a card, for clients without the Stripe SDK. */
+        const val SIMULATE = "$ROOT/intents/{paymentIntentId}/simulate"
         fun status(bookingId: String) = "$ROOT/booking/$bookingId"
+        fun simulate(paymentIntentId: String) = "$ROOT/intents/$paymentIntentId/simulate"
     }
 
     /** Service-to-service routes; never exposed through the gateway. */

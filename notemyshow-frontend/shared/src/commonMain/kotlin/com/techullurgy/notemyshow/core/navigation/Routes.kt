@@ -33,7 +33,7 @@ data class BookingFlowRoute(val showId: String, val movieTitle: String, val thea
 
 /* ---------- Booking graph (nested) ---------- */
 @Serializable data object SeatSelectionRoute : NavKey
-@Serializable data object CheckoutRoute : NavKey
+@Serializable data class CheckoutRoute(val bookingId: String) : NavKey
 @Serializable data class PaymentResultRoute(val bookingId: String) : NavKey
 
 /** Polymorphic registration required by non-Android back stack persistence. */
