@@ -18,12 +18,12 @@ import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
 import com.techullurgy.notemyshow.common.dto.TheatreSummaryDto
 import com.techullurgy.notemyshow.core.designsystem.theme.EyebrowStyle
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
-import com.techullurgy.notemyshow.core.viewmodel.ComponentViewModelHost
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityChip
 
 /**
- * Home is a composition of independent sections; each owns a component-scoped ViewModel, so a
- * section can be added, removed or reused elsewhere without touching a screen-wide ViewModel.
+ * Home is a composition of independent sections; each owns a component-scoped ViewModel (from the
+ * entry's component store), so a section can be added, removed or reused elsewhere without touching
+ * a screen-wide ViewModel.
  */
 @Composable
 fun HomeScreen(
@@ -33,8 +33,7 @@ fun HomeScreen(
     onSeeAllTheatres: () -> Unit,
     onChangeCity: () -> Unit,
 ) {
-    ComponentViewModelHost {
-        Column(
+    Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
@@ -43,7 +42,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("NOTEMYSHOW", style = EyebrowStyle, color = MaterialTheme.colorScheme.primary)
                     Text("What are we watching?", style = MaterialTheme.typography.headlineSmall)
                 }
@@ -52,6 +51,5 @@ fun HomeScreen(
             HeroSection(onMovieClick)
             NowShowingRail(onMovieClick, onSeeAllMovies)
             TheatresRail(onTheatreClick, onSeeAllTheatres)
-        }
     }
 }

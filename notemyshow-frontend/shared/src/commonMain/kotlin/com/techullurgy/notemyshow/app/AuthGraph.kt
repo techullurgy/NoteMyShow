@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.techullurgy.notemyshow.core.viewmodel.rememberComponentViewModelNavEntryDecorator
 import com.techullurgy.notemyshow.core.navigation.LoginRoute
 import com.techullurgy.notemyshow.core.navigation.NavSavedStateConfiguration
 import com.techullurgy.notemyshow.core.navigation.Navigator
@@ -29,7 +30,11 @@ internal fun AuthGraph() {
     NavDisplay(
         backStack = backStack,
         onBack = { navigator.back() },
-        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+            rememberComponentViewModelNavEntryDecorator(),
+        ),
         transitionSpec = forwardTransition,
         popTransitionSpec = backTransition,
         predictivePopTransitionSpec = { backTransition() },

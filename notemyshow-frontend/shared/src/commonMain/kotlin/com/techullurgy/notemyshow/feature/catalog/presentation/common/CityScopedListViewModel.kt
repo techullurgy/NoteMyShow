@@ -19,11 +19,15 @@ sealed interface CityListAction {
 }
 
 /**
- * Template for "list of X in the selected city" components (Open/Closed: subclasses only say
- * how to fetch). Re-queries whenever the city changes, and on retry.
+ * "List of X in the selected city" components (Open/Closed: subclasses only pass the query).
+ * Re-queries whenever the city changes, and on retry.
+ *
+ * The query is a constructor function rather than an abstract member: `init` may run the first
+ * query immediately (Main.immediate), before a subclass's own properties are initialised.
  */
 abstract class CityScopedListViewModel<T>(
     observeCity: ObserveSelectedCityUseCase,
+    private val fetch: suspend (cityId: String) -> AppResult<List<T>>,
 ) : MviViewModel<CityListState<T>, CityListAction, Nothing>(CityListState()) {
 
     private val retries = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -38,8 +42,6 @@ abstract class CityScopedListViewModel<T>(
                 }
         }
     }
-
-    protected abstract suspend fun fetch(cityId: String): AppResult<List<T>>
 
     override fun onAction(action: CityListAction) {
         when (action) {

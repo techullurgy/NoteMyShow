@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.techullurgy.notemyshow.core.viewmodel.rememberComponentViewModelNavEntryDecorator
 import com.techullurgy.notemyshow.core.navigation.BookingFlowRoute
 import com.techullurgy.notemyshow.core.navigation.CheckoutRoute
 import com.techullurgy.notemyshow.core.navigation.NavSavedStateConfiguration
@@ -49,6 +50,7 @@ fun BookingFlow(route: BookingFlowRoute, onExit: () -> Unit) {
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(rememberSaveableStateHolder()),
                 rememberViewModelStoreNavEntryDecorator(),
+                rememberComponentViewModelNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
                 entry<SeatSelectionRoute> {

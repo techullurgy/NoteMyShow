@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.techullurgy.notemyshow.core.viewmodel.rememberComponentViewModelNavEntryDecorator
 import com.techullurgy.notemyshow.core.designsystem.molecules.MessageState
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsIcons
 import com.techullurgy.notemyshow.core.navigation.BookingFlowRoute
@@ -45,7 +46,11 @@ internal fun MainNavDisplay(backStack: NavBackStack<NavKey>, navigator: Navigato
         backStack = backStack,
         onBack = back,
         sceneStrategies = listOf(listDetail),
-        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+            rememberComponentViewModelNavEntryDecorator(),
+        ),
         transitionSpec = forwardTransition,
         popTransitionSpec = backTransition,
         predictivePopTransitionSpec = { backTransition() },

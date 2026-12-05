@@ -36,7 +36,6 @@ import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.result.dataOrNull
 import com.techullurgy.notemyshow.core.result.userMessage
-import com.techullurgy.notemyshow.core.viewmodel.ComponentViewModelHost
 import com.techullurgy.notemyshow.core.viewmodel.componentViewModel
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.DatedShowsAction
 import org.koin.core.parameter.parametersOf
@@ -47,7 +46,7 @@ fun TheatreDetailsScreen(
     theatreId: String,
     onBack: (() -> Unit)?,
     onShowClick: (ShowDto, MovieSummaryDto, TheatreSummaryDto) -> Unit,
-) = ComponentViewModelHost {
+) {
     val info = componentViewModel<TheatreInfoViewModel>("info-$theatreId") { parametersOf(theatreId) }
     val showsVm = componentViewModel<TheatreShowsViewModel>("shows-$theatreId") { parametersOf(theatreId) }
     val details by info.state.collectAsStateWithLifecycle()

@@ -17,18 +17,14 @@ import kotlinx.coroutines.flow.stateIn
 /** Movies playing in the selected city (home rails, movies grid). */
 class NowShowingViewModel(
     observeCity: ObserveSelectedCityUseCase,
-    private val movies: MovieRepository,
-) : CityScopedListViewModel<MovieSummaryDto>(observeCity) {
-    override suspend fun fetch(cityId: String) = movies.nowShowing(cityId)
-}
+    movies: MovieRepository,
+) : CityScopedListViewModel<MovieSummaryDto>(observeCity, movies::nowShowing)
 
 /** Theatres in the selected city (home rail, theatres list). */
 class CityTheatresViewModel(
     observeCity: ObserveSelectedCityUseCase,
-    private val theatres: TheatreRepository,
-) : CityScopedListViewModel<TheatreSummaryDto>(observeCity) {
-    override suspend fun fetch(cityId: String) = theatres.theatres(cityId)
-}
+    theatres: TheatreRepository,
+) : CityScopedListViewModel<TheatreSummaryDto>(observeCity, theatres::theatres)
 
 /** Display name of the selected city for the location chip. */
 class CityLabelViewModel(

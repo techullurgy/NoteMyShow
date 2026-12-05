@@ -2,7 +2,9 @@ package com.techullurgy.notemyshow.core.viewmodel
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.ViewModelStoreProvider
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
@@ -34,4 +36,14 @@ inline fun <reified VM : ViewModel> componentViewModel(
     }
     val owner = rememberViewModelStoreOwner(key, provider)
     return koinViewModel(viewModelStoreOwner = owner, key = key, parameters = parameters)
+}
+
+/**
+ * Gives every Nav3 entry its own component store. Placed after the ViewModel-store decorator, the
+ * store is parented to the entry's ViewModelStoreOwner, so component ViewModels live exactly as long
+ * as the entry stays on the back stack.
+ */
+@Composable
+fun <T : Any> rememberComponentViewModelNavEntryDecorator(): NavEntryDecorator<T> = remember {
+    NavEntryDecorator { entry -> ComponentViewModelHost { entry.Content() } }
 }
