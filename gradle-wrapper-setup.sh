@@ -2,7 +2,9 @@
 
 set -eu
 
-: "${GRADLE_DISTRIBUTION_URL:?GRADLE_DISTRIBUTION_URL environment variable must be set}"
+# Defaults to the official distribution, the same one the committed wrappers use.
+# Set GRADLE_DISTRIBUTION_URL to use a local or mirrored zip instead.
+: "${GRADLE_DISTRIBUTION_URL:=https\\://services.gradle.org/distributions/gradle-9.9.3-bin.zip}"
 
 # This script is located at $ROOT/gradle
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
