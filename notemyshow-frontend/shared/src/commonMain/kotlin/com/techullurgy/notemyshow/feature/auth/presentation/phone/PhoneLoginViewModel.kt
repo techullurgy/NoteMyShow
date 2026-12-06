@@ -41,7 +41,7 @@ class PhoneLoginViewModel(private val requestOtp: RequestPhoneOtpUseCase) :
                 }
                 is AppResult.Failure -> setState {
                     val e = result.error
-                    copy(loading = false, error = if (e is AppError.Validation) e.fields.values.first() else e.userMessage())
+                    copy(loading = false, error = if (e is AppError.Validation) e.fields.values.firstOrNull() ?: e.message else e.userMessage())
                 }
             }
         }

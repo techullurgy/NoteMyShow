@@ -20,7 +20,7 @@ data class SeatSelectionState(
 ) {
     private val loaded: ShowSeatLayoutDto? get() = (layout as? Async.Success)?.data
 
-    val maxQuantity: Int get() = loaded?.maxSelectableSeats ?: SeatLayoutRules.MAX_SEATS_PER_BOOKING
+    val maxQuantity: Int get() = (loaded?.maxSelectableSeats ?: SeatLayoutRules.MAX_SEATS_PER_BOOKING).coerceAtLeast(1)
 
     val price: PriceBreakdownDto?
         get() = loaded?.takeIf { selected.isNotEmpty() }?.let {

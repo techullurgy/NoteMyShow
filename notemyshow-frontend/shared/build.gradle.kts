@@ -114,6 +114,11 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.stripe.android)
         }
+        jvmTest.dependencies {
+            // Compose UI tests run headless on the desktop runtime; no emulator or simulator.
+            implementation(libs.compose.ui.test)
+            implementation(compose.desktop.currentOs)
+        }
         jvmMain.dependencies {
             implementation(libs.ktor.client.cio)
             implementation(libs.kotlinx.coroutines.swing)

@@ -66,19 +66,26 @@ class DemoBookingRepository(
     override suspend fun settle(paymentIntentId: String, succeeded: Boolean): AppResult<Unit> {
         val booking = bookings.values.firstOrNull { it.payment?.paymentIntentId == paymentIntentId }
             ?: return AppResult.Failure(AppError.NotFound)
+        // Replays are no-ops, like the server's idempotent webhook handling.
         if (booking.status != BookingStatus.PENDING_PAYMENT) return AppResult.Success(Unit)
-        bookings[booking.id] = if (succeeded) {
-            ledger.book(booking.showId, booking.seats)
-            booking.copy(status = BookingStatus.CONFIRMED)
-        } else {
-            booking.copy(status = BookingStatus.FAILED, failureReason = "Your bank declined the payment")
+        bookings[booking.id] = when {
+            !succeeded -> booking.copy(status = BookingStatus.FAILED, failureReason = "Your bank declined the payment")
+            // Another booking won these seats while this one was paying: the server refunds.
+            ledger.booked(booking.showId).any { it in booking.seats } ->
+                booking.copy(status = BookingStatus.FAILED, failureReason = "Those seats were just taken. Your payment will be refunded.")
+            else -> {
+                ledger.book(booking.showId, booking.seats)
+                booking.copy(status = BookingStatus.CONFIRMED)
+            }
         }
         return AppResult.Success(Unit)
     }
 
+    /** Only a pending booking can be abandoned; anything final is returned unchanged. */
     override suspend fun cancel(bookingId: String): AppResult<BookingDto> {
         val booking = bookings[bookingId] ?: return AppResult.Failure(AppError.NotFound)
-        val cancelled = booking.copy(status = BookingStatus.FAILED, failureReason = "Payment was not completed")
+        if (booking.status != BookingStatus.PENDING_PAYMENT) return AppResult.Success(booking)
+        val cancelled = booking.copy(status = BookingStatus.CANCELLED, failureReason = "Payment was not completed")
         bookings[bookingId] = cancelled
         return AppResult.Success(cancelled)
     }

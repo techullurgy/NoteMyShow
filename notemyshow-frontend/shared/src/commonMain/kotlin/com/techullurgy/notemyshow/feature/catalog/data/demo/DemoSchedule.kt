@@ -23,18 +23,27 @@ object DemoSchedule {
         val id: String get() = listOf(theatreId, screen, movieId, date, slot).joinToString("~")
     }
 
-    fun parse(showId: String): ShowKey? = showId.split("~").takeIf { it.size == 5 }?.let { p ->
-        runCatching { ShowKey(p[0], p[1].toInt(), p[2], LocalDate.parse(p[3]), p[4].toInt()) }.getOrNull()
+    /** Resolves an id only if the schedule really has that show (known theatre, screen, movie and slot). */
+    fun parse(showId: String): ShowKey? {
+        val p = showId.split("~").takeIf { it.size == 5 } ?: return null
+        val key = runCatching { ShowKey(p[0], p[1].toInt(), p[2], LocalDate.parse(p[3]), p[4].toInt()) }.getOrNull() ?: return null
+        if (SampleCatalog.theatres.none { it.id == key.theatreId }) return null
+        if (key.screen !in screenIndices || key.slot !in slots.indices) return null
+        return key.takeIf { scheduled(key.theatreId, key.date).any { it == key } }
     }
 
     /** Each screen runs one movie per day, rotating by theatre and date. */
-    fun showsFor(theatreId: String, date: LocalDate): List<ShowDto> {
+    fun showsFor(theatreId: String, date: LocalDate): List<ShowDto> = scheduled(theatreId, date).map(::toShow)
+
+    private val screenIndices = 0 until 3
+
+    private fun scheduled(theatreId: String, date: LocalDate): List<ShowKey> {
         val movies = SampleCatalog.movies
-        return (0 until 3).flatMap { screen ->
+        return screenIndices.flatMap { screen ->
             val movie = movies[abs(theatreId.hashCode() + screen * 3 + date.day) % movies.size]
             slots.indices
                 .filter { slot -> (slot + screen) % 4 != 3 }
-                .map { slot -> toShow(ShowKey(theatreId, screen, movie.id, date, slot)) }
+                .map { slot -> ShowKey(theatreId, screen, movie.id, date, slot) }
         }
     }
 

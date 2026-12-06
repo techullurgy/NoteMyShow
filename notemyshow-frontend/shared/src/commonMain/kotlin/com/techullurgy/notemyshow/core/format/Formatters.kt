@@ -35,11 +35,15 @@ object Formatters {
 
     fun duration(minutes: Int): String = "${minutes / 60}h ${minutes % 60}m"
 
+    /** Compact vote count, truncated to one decimal: 1_250 -> "1.2K", 2_000_000 -> "2M". */
     fun votes(count: Long): String = when {
-        count >= 1_000_000 -> "${(count / 100_000) / 10.0}M"
-        count >= 1_000 -> "${(count / 100) / 10.0}K"
-        else -> count.toString()
+        count >= 1_000_000 -> oneDecimal(count / 100_000) + "M"
+        count >= 1_000 -> oneDecimal(count / 100) + "K"
+        else -> count.coerceAtLeast(0).toString()
     }
+
+    private fun oneDecimal(tenths: Long): String =
+        if (tenths % 10 == 0L) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
 
     private fun groupIndian(value: Long): String {
         val digits = value.toString()

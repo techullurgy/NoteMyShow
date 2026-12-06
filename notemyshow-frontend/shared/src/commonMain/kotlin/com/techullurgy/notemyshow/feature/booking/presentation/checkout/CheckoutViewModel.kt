@@ -50,7 +50,10 @@ class CheckoutViewModel(
             val result = cached?.let { AppResult.Success(it) } ?: getBooking(bookingId)
             val show = session.layoutOrLoad().getOrNull()?.show
             setState { copy(booking = result.toAsync(), show = show) }
-            result.getOrNull()?.let(::startCountdown)
+            val booking = result.getOrNull() ?: return@launch
+            // A booking that is already settled has no hold to count down (and must never be cancelled).
+            if (booking.status == BookingStatus.PENDING_PAYMENT) startCountdown(booking)
+            else sendEvent(CheckoutEvent.ShowResult(bookingId))
         }
     }
 
