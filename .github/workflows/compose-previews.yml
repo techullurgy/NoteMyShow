@@ -8,6 +8,9 @@ on:
       - main
     paths:
       - "**/src*/**/*.kt"
+      # Re-run when the pipeline itself changes, so a fix to it is exercised.
+      - ".github/workflows/compose-previews.yml"
+      - ".github/scripts/render-previews.sh"
 
 permissions:
   contents: write # create/edit the draft release and its asset
@@ -71,17 +74,18 @@ jobs:
 
       - name: Package previews
         env:
-          ZIP: ${{ steps.names.outputs.zip }}
+          # Not "ZIP": Info-ZIP reads $ZIP as default options, which misplaces the archive.
+          ARCHIVE: ${{ steps.names.outputs.zip }}
         run: |
           cd "$RUNNER_TEMP/previews"
-          zip -qr "$RUNNER_TEMP/$ZIP" .
-          unzip -l "$RUNNER_TEMP/$ZIP"
+          zip -qr "$RUNNER_TEMP/$ARCHIVE" .
+          unzip -l "$RUNNER_TEMP/$ARCHIVE"
 
       - name: Create or update draft release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ steps.names.outputs.release }}
-          ZIP: ${{ steps.names.outputs.zip }}
+          ARCHIVE: ${{ steps.names.outputs.zip }}
           BRANCH: ${{ github.ref_name }}
         run: |
           notes="$RUNNER_TEMP/notes.md"
@@ -91,7 +95,7 @@ jobs:
             echo "- Commit: [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
             echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "- Updated: $(date -u '+%Y-%m-%d %H:%M UTC')"
-            echo "- Asset: \`$ZIP\`"
+            echo "- Asset: \`$ARCHIVE\`"
             echo
             cat "$RUNNER_TEMP/previews/SUMMARY.md"
           } > "$notes"
@@ -101,12 +105,12 @@ jobs:
             --jq ".[] | select(.name == \"$RELEASE\") | .tag_name" | head -n1)"
 
           if [ -z "$existing" ]; then
-            gh release create "$RELEASE" "$RUNNER_TEMP/$ZIP" \
+            gh release create "$RELEASE" "$RUNNER_TEMP/$ARCHIVE" \
               --draft --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
           else
             gh release edit "$existing" \
               --draft=true --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
-            gh release upload "$existing" "$RUNNER_TEMP/$ZIP" --clobber
+            gh release upload "$existing" "$RUNNER_TEMP/$ARCHIVE" --clobber
           fi
 
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"
