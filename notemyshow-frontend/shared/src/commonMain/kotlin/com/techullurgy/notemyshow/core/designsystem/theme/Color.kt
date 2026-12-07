@@ -6,12 +6,17 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-/** Brand palette. */
+/**
+ * Brand palette, taken from the app icon: the ticket is Paper on Ember, with an EmberDeep shadow.
+ * Gold, Mint and Rose are functional colours (ratings, success, errors), not brand accents.
+ */
 object BrandColors {
     val Ember = Color(0xFFFD5200)
     val EmberLight = Color(0xFFFF8A4C)
-    val EmberDeep = Color(0xFFC23E00)
-    val Plum = Color(0xFF2A1B3D)
+    val EmberDeep = Color(0xFFB83B00)
+    val Paper = Color(0xFFFFFFFF)
+    /** Warm near-black used for dark surfaces and scrims, tinted towards Ember. */
+    val Char = Color(0xFF140F0C)
     val Gold = Color(0xFFFFB627)
     val Mint = Color(0xFF1FB57A)
     val Rose = Color(0xFFE5484D)
@@ -19,56 +24,60 @@ object BrandColors {
 
 internal val LightColors: ColorScheme = lightColorScheme(
     primary = BrandColors.Ember,
-    onPrimary = Color.White,
+    onPrimary = BrandColors.Paper,
     primaryContainer = Color(0xFFFFDBCC),
     onPrimaryContainer = Color(0xFF3A1100),
-    secondary = BrandColors.Plum,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFEDE3F7),
-    onSecondaryContainer = BrandColors.Plum,
-    tertiary = BrandColors.Gold,
-    onTertiary = Color(0xFF2B1D00),
+    secondary = BrandColors.EmberDeep,
+    onSecondary = BrandColors.Paper,
+    secondaryContainer = Color(0xFFFBE4D8),
+    onSecondaryContainer = Color(0xFF4A1A00),
+    tertiary = Color(0xFF8A5A00),
+    onTertiary = BrandColors.Paper,
+    tertiaryContainer = Color(0xFFFFE0B5),
+    onTertiaryContainer = Color(0xFF2B1D00),
     background = Color(0xFFFBF8F6),
-    onBackground = Color(0xFF1B1714),
+    onBackground = Color(0xFF1C1512),
     surface = Color(0xFFFBF8F6),
-    onSurface = Color(0xFF1B1714),
-    surfaceVariant = Color(0xFFF1EAE5),
-    onSurfaceVariant = Color(0xFF5C524C),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF7F2EF),
-    surfaceContainer = Color(0xFFF2ECE8),
-    surfaceContainerHigh = Color(0xFFECE5E0),
-    surfaceContainerHighest = Color(0xFFE6DED9),
-    outline = Color(0xFFB9ADA6),
-    outlineVariant = Color(0xFFE2D8D2),
+    onSurface = Color(0xFF1C1512),
+    surfaceVariant = Color(0xFFF3EAE5),
+    onSurfaceVariant = Color(0xFF5E5049),
+    surfaceContainerLowest = BrandColors.Paper,
+    surfaceContainerLow = Color(0xFFF8F1ED),
+    surfaceContainer = Color(0xFFF3EBE6),
+    surfaceContainerHigh = Color(0xFFEDE4DF),
+    surfaceContainerHighest = Color(0xFFE7DDD7),
+    outline = Color(0xFFBBA9A0),
+    outlineVariant = Color(0xFFE4D6CF),
     error = BrandColors.Rose,
-    onError = Color.White,
+    onError = BrandColors.Paper,
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(
     primary = BrandColors.Ember,
-    onPrimary = Color.White,
+    onPrimary = BrandColors.Paper,
     primaryContainer = Color(0xFF5A1D00),
     onPrimaryContainer = Color(0xFFFFDBCC),
-    secondary = Color(0xFFD7C2EE),
-    onSecondary = BrandColors.Plum,
-    secondaryContainer = Color(0xFF3A2A50),
-    onSecondaryContainer = Color(0xFFEDE3F7),
+    secondary = Color(0xFFFFB596),
+    onSecondary = Color(0xFF5A1D00),
+    secondaryContainer = Color(0xFF4A2A1C),
+    onSecondaryContainer = Color(0xFFFFDBCC),
     tertiary = BrandColors.Gold,
     onTertiary = Color(0xFF2B1D00),
-    background = Color(0xFF0E0D10),
-    onBackground = Color(0xFFEDE6E2),
-    surface = Color(0xFF0E0D10),
-    onSurface = Color(0xFFEDE6E2),
-    surfaceVariant = Color(0xFF2A2528),
-    onSurfaceVariant = Color(0xFFBDB2AC),
-    surfaceContainerLowest = Color(0xFF09080A),
-    surfaceContainerLow = Color(0xFF151317),
-    surfaceContainer = Color(0xFF1A171C),
-    surfaceContainerHigh = Color(0xFF241F25),
-    surfaceContainerHighest = Color(0xFF2E2830),
-    outline = Color(0xFF6E6469),
-    outlineVariant = Color(0xFF3A3337),
+    tertiaryContainer = Color(0xFF4A3300),
+    onTertiaryContainer = Color(0xFFFFE0B5),
+    background = BrandColors.Char,
+    onBackground = Color(0xFFF0E6E1),
+    surface = BrandColors.Char,
+    onSurface = Color(0xFFF0E6E1),
+    surfaceVariant = Color(0xFF2E2622),
+    onSurfaceVariant = Color(0xFFC6B6AE),
+    surfaceContainerLowest = Color(0xFF0D0A08),
+    surfaceContainerLow = Color(0xFF1A1411),
+    surfaceContainer = Color(0xFF1F1915),
+    surfaceContainerHigh = Color(0xFF2A221E),
+    surfaceContainerHighest = Color(0xFF352C28),
+    outline = Color(0xFF76665E),
+    outlineVariant = Color(0xFF3F3530),
     error = Color(0xFFFF6B6E),
     onError = Color(0xFF3A0006),
 )
@@ -88,19 +97,19 @@ data class NmsExtendedColors(
 internal val LightExtended = NmsExtendedColors(
     seatAvailable = Color(0xFF1FB57A),
     seatSelected = BrandColors.Ember,
-    seatBooked = Color(0xFFD9D1CC),
-    seatOnSelected = Color.White,
+    seatBooked = Color(0xFFDDD1CA),
+    seatOnSelected = BrandColors.Paper,
     rating = BrandColors.Gold,
     success = BrandColors.Mint,
-    heroScrim = Color(0xFF0E0D10),
+    heroScrim = BrandColors.Char,
 )
 
 internal val DarkExtended = NmsExtendedColors(
     seatAvailable = Color(0xFF3DD598),
     seatSelected = BrandColors.Ember,
-    seatBooked = Color(0xFF3A3337),
-    seatOnSelected = Color.White,
+    seatBooked = Color(0xFF3F3530),
+    seatOnSelected = BrandColors.Paper,
     rating = BrandColors.Gold,
     success = Color(0xFF3DD598),
-    heroScrim = Color(0xFF0E0D10),
+    heroScrim = BrandColors.Char,
 )

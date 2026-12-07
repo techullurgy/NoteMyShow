@@ -1,5 +1,6 @@
 package com.techullurgy.notemyshow.feature.auth.presentation.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,11 +27,10 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import com.techullurgy.notemyshow.core.designsystem.atoms.NmsIcons
+import com.techullurgy.notemyshow.core.designsystem.atoms.NmsAppIconTile
+import com.techullurgy.notemyshow.core.designsystem.atoms.NmsLogo
 import com.techullurgy.notemyshow.core.designsystem.theme.BrandColors
 import com.techullurgy.notemyshow.core.designsystem.theme.EyebrowStyle
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
@@ -71,27 +71,23 @@ fun AuthTemplate(
     }
 }
 
+/** Wide-screen brand panel: the app icon's ticket on its brand-coloured field. */
 @Composable
 private fun BrandPanel(modifier: Modifier) {
-    Box(
-        modifier.background(Brush.linearGradient(listOf(BrandColors.Ember, BrandColors.EmberDeep, BrandColors.Plum))),
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(modifier.background(BrandColors.Ember), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Icon(NmsIcons.Ticket, null, Modifier.size(96.dp), tint = Color.White)
-            Text("NoteMyShow", style = MaterialTheme.typography.displaySmall, color = Color.White)
-            Text("Every seat has a story.", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f))
+            Image(NmsLogo.Mark, contentDescription = null, modifier = Modifier.size(220.dp))
+            Text("NoteMyShow", style = MaterialTheme.typography.displaySmall, color = BrandColors.Paper)
+            Text("Every seat has a story.", style = MaterialTheme.typography.titleMedium, color = BrandColors.Paper.copy(alpha = 0.85f))
         }
     }
 }
 
+/** App icon tile plus wordmark, shown above compact auth forms. */
 @Composable
 fun BrandMark(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Box(
-            Modifier.size(40.dp).background(Brush.linearGradient(listOf(BrandColors.Ember, BrandColors.EmberDeep)), MaterialTheme.shapes.medium),
-            contentAlignment = Alignment.Center,
-        ) { Icon(NmsIcons.Ticket, null, Modifier.size(24.dp), tint = Color.White) }
+        NmsAppIconTile(40.dp)
         Text("NoteMyShow", style = MaterialTheme.typography.titleLarge)
     }
 }

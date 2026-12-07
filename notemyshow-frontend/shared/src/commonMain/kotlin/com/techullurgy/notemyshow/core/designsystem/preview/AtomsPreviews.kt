@@ -1,10 +1,13 @@
 package com.techullurgy.notemyshow.core.designsystem.preview
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
@@ -14,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.techullurgy.notemyshow.common.dto.Certificate
 import com.techullurgy.notemyshow.core.designsystem.atoms.CertificateBadge
+import com.techullurgy.notemyshow.core.designsystem.atoms.NmsAppIconTile
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsButton
+import com.techullurgy.notemyshow.core.designsystem.atoms.NmsLogo
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsChip
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsOutlinedButton
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsTextButton
@@ -23,6 +28,7 @@ import com.techullurgy.notemyshow.core.designsystem.atoms.PosterArt
 import com.techullurgy.notemyshow.core.designsystem.atoms.RatingBadge
 import com.techullurgy.notemyshow.core.designsystem.atoms.Skeleton
 import com.techullurgy.notemyshow.core.designsystem.atoms.Tag
+import com.techullurgy.notemyshow.core.designsystem.theme.BrandColors
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 
 @ComponentPreviews
@@ -88,4 +94,14 @@ private fun PosterArtPreview() = ComponentPreview {
 private fun SkeletonPreview() = ComponentPreview {
     Skeleton(Modifier.fillMaxWidth().height(96.dp))
     Skeleton(Modifier.width(160.dp).height(24.dp))
+}
+
+@ComponentPreviews
+@Composable
+private fun LogoPreview() = ComponentPreview {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        NmsAppIconTile(96.dp)
+        NmsAppIconTile(40.dp)
+        Image(NmsLogo.Mark, null, Modifier.size(96.dp).background(BrandColors.Ember))
+    }
 }

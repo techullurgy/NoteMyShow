@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
+import com.techullurgy.notemyshow.core.designsystem.atoms.NmsAppIconTile
 import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
 import com.techullurgy.notemyshow.common.dto.TheatreSummaryDto
 import com.techullurgy.notemyshow.core.designsystem.theme.EyebrowStyle
@@ -79,8 +81,9 @@ internal fun HomeContent(
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            NmsAppIconTile(40.dp)
             Column(Modifier.weight(1f)) {
                 Text("NOTEMYSHOW", style = EyebrowStyle, color = MaterialTheme.colorScheme.primary)
                 Text("What are we watching?", style = MaterialTheme.typography.headlineSmall)

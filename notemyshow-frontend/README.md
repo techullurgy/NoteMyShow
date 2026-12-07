@@ -4,6 +4,22 @@ One Compose Multiplatform codebase (`shared/`) with Android (`androidApp/`), iOS
 Desktop (`desktopApp/`) launchers. A web app (`webApp/`) is also built. The brand colour is `#FD5200`,
 and there are light and dark themes.
 
+## Brand and app icons
+
+`brand/` holds the icon artwork: the Android adaptive layers as SVG, plus the Play Store (512) and
+App Store (1024) PNGs. `python3 brand/generate_icons.py` (needs `cairosvg`, `pillow`, `shapely`)
+regenerates every platform's icon from it:
+
+- Android: adaptive foreground, background and themed (monochrome) vectors, legacy mipmaps, and the
+  Android 12+ splash.
+- iOS: `AppIcon` in light, dark and tinted variants; the accent colour is the brand colour.
+- Desktop: `.icns`, `.ico` and `.png` for packaging. The window icon is drawn from `NmsLogo.AppIcon`.
+- Web: `favicon.svg` and `apple-touch-icon.png`.
+
+In the app, `NmsLogo` (`core/designsystem/atoms`) draws the same ticket. The palette in
+`theme/Color.kt` comes from the icon: Ember `#FD5200`, its shadow EmberDeep `#B83B00`, and Paper
+white. Gold, Mint and Rose are kept only for ratings, success and errors.
+
 ## Architecture
 
 ```
