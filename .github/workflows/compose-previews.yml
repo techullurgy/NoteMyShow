@@ -1,0 +1,112 @@
+name: Compose Previews
+
+# Renders every Compose @Preview of every Android application module and publishes them as
+# Previews-<branch>.zip on a draft release named Previews-<branch>, updated on each push.
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - "**/src*/**/*.kt"
+
+permissions:
+  contents: write # create/edit the draft release and its asset
+
+concurrency:
+  # One run per branch; a newer push supersedes an older one.
+  group: compose-previews-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  previews:
+    name: Render Compose previews
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Derive release names
+        id: names
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # Tag and asset names cannot hold "/", so feature/x becomes feature-x.
+          safe="$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
+          echo "release=Previews-$safe" >> "$GITHUB_OUTPUT"
+          echo "zip=Previews-$safe.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android CLI
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Download Android SDK
+        run: |
+          compile_sdk="$(sed -n 's/^android-compileSdk *= *"\(.*\)"/\1/p' gradle/app.versions.toml)"
+          mkdir -p "$ANDROID_HOME"
+          android --sdk="$ANDROID_HOME" sdk install platform-tools "platforms/android-${compile_sdk}.0" build-tools/36.0.0
+          android --sdk="$ANDROID_HOME" sdk list
+          # The committed local.properties points at a developer machine; point every Gradle
+          # build at the SDK just installed (this checkout only, nothing is committed).
+          find . -name settings.gradle.kts -not -path '*/build/*' | while read -r settings; do
+            echo "sdk.dir=$ANDROID_HOME" > "$(dirname "$settings")/local.properties"
+          done
+
+      - name: Render all previews
+        run: .github/scripts/render-previews.sh "$RUNNER_TEMP/previews"
+
+      - name: Package previews
+        env:
+          ZIP: ${{ steps.names.outputs.zip }}
+        run: |
+          cd "$RUNNER_TEMP/previews"
+          zip -qr "$RUNNER_TEMP/$ZIP" .
+          unzip -l "$RUNNER_TEMP/$ZIP"
+
+      - name: Create or update draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.names.outputs.release }}
+          ZIP: ${{ steps.names.outputs.zip }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          {
+            echo "Compose previews of every Android application module on \`$BRANCH\`."
+            echo
+            echo "- Commit: [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+            echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Updated: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "- Asset: \`$ZIP\`"
+            echo
+            cat "$RUNNER_TEMP/previews/SUMMARY.md"
+          } > "$notes"
+
+          # Drafts have no tag yet, so look the release up by name among all releases.
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+            --jq ".[] | select(.name == \"$RELEASE\") | .tag_name" | head -n1)"
+
+          if [ -z "$existing" ]; then
+            gh release create "$RELEASE" "$RUNNER_TEMP/$ZIP" \
+              --draft --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
+          else
+            gh release edit "$existing" \
+              --draft=true --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
+            gh release upload "$existing" "$RUNNER_TEMP/$ZIP" --clobber
+          fi
+
+          cat "$notes" >> "$GITHUB_STEP_SUMMARY"
