@@ -10,53 +10,31 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
-import com.techullurgy.notemyshow.core.config.AppConfig
-import com.techullurgy.notemyshow.core.di.appModules
 import com.techullurgy.notemyshow.core.result.AppError
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.result.userMessage
-import com.techullurgy.notemyshow.core.storage.InMemoryKeyValueStorage
-import com.techullurgy.notemyshow.core.storage.KeyValueStorage
-import com.techullurgy.notemyshow.core.viewmodel.ComponentViewModelHost
 import com.techullurgy.notemyshow.feature.catalog.domain.MovieFilter
 import com.techullurgy.notemyshow.feature.catalog.presentation.movies.MoviesAction
 import com.techullurgy.notemyshow.feature.catalog.presentation.movies.MoviesContent
 import com.techullurgy.notemyshow.feature.catalog.presentation.movies.MoviesState
 import com.techullurgy.notemyshow.testutil.TestData
 import com.techullurgy.notemyshow.testutil.themed
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** MoviesContent hosts the city chip, a component ViewModel resolved from Koin, so the demo graph is started. */
 @OptIn(ExperimentalTestApi::class)
 class MoviesScreenUiTest {
     private val leo = TestData.movie.copy(id = "leo", title = "Leo", languages = listOf("Tamil"), genres = listOf("Action", "Thriller"))
     private val jawan = TestData.movie.copy(id = "jawan", title = "Jawan", languages = listOf("Hindi"), genres = listOf("Drama", "Romance"))
     private val loaded = MoviesState(Async.Success(listOf(leo, jawan)))
 
-    @BeforeTest
-    fun koin() {
-        startKoin {
-            allowOverride(true)
-            modules(appModules(AppConfig("https://api.test", useDemoData = true)) + module { single<KeyValueStorage> { InMemoryKeyValueStorage() } })
-        }
-    }
-
-    @AfterTest
-    fun stop() = stopKoin()
-
     private fun ComposeUiTest.movies(
         state: MoviesState,
         actions: MutableList<MoviesAction> = mutableListOf(),
         opened: MutableList<MovieSummaryDto> = mutableListOf(),
         cityTaps: () -> Unit = {},
-    ) = themed { ComponentViewModelHost { MoviesContent(state, { actions += it }, { opened += it }, cityTaps) } }
+    ) = themed { MoviesContent(state, { actions += it }, { opened += it }, cityTaps, cityLabel = "Chennai") }
 
     @Test
     fun listsMoviesAndFilterChipsAndOpensAMovie() = runComposeUiTest {
@@ -131,6 +109,7 @@ class MoviesScreenUiTest {
         var taps = 0
         movies(loaded, cityTaps = { taps++ })
 
+        onNodeWithText("Chennai").assertIsDisplayed()
         onNodeWithContentDescription("Change city", useUnmergedTree = true).performClick()
         assertTrue(taps == 1)
     }

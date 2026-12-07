@@ -39,6 +39,11 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ProfileScreen(onChangeCity: () -> Unit, viewModel: ProfileViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    ProfileContent(state, viewModel::onAction, onChangeCity)
+}
+
+@Composable
+internal fun ProfileContent(state: ProfileState, onAction: (ProfileAction) -> Unit, onChangeCity: () -> Unit) {
     NmsScreen(title = "Profile") { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(Spacing.lg),
@@ -51,13 +56,13 @@ fun ProfileScreen(onChangeCity: () -> Unit, viewModel: ProfileViewModel = koinVi
                     ThemeMode.entries.forEachIndexed { index, mode ->
                         SegmentedButton(
                             selected = state.themeMode == mode,
-                            onClick = { viewModel.onAction(ProfileAction.SetTheme(mode)) },
+                            onClick = { onAction(ProfileAction.SetTheme(mode)) },
                             shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
                         ) { Text(mode.name) }
                     }
                 }
                 NmsOutlinedButton("Change city", onChangeCity, Modifier.fillMaxWidth())
-                NmsOutlinedButton("Sign out", { viewModel.onAction(ProfileAction.Logout) }, Modifier.fillMaxWidth())
+                NmsOutlinedButton("Sign out", { onAction(ProfileAction.Logout) }, Modifier.fillMaxWidth())
             }
         }
     }

@@ -38,7 +38,12 @@ import org.koin.compose.viewmodel.koinViewModel
 fun CityPickerScreen(onDone: () -> Unit, viewModel: CityPickerViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEvents(viewModel.events) { if (it == CityPickerEvent.Done) onDone() }
-    val onAction = viewModel::onAction
+    CityPickerContent(state, viewModel::onAction, onDone)
+}
+
+@Composable
+internal fun CityPickerContent(state: CityPickerState, onAction: (CityPickerAction) -> Unit, onDone: () -> Unit) {
+    val onAction = onAction
     NmsScreen(title = "Choose your city", onBack = onDone) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(Spacing.lg),

@@ -33,24 +33,29 @@ fun RegisterScreen(
             is RegisterEvent.VerifyEmail -> onVerify(event.challenge, event.email)
         }
     }
+    RegisterContent(state, viewModel::onAction, onBack)
+}
+
+@Composable
+internal fun RegisterContent(state: RegisterState, onAction: (RegisterAction) -> Unit, onBack: () -> Unit) {
     AuthTemplate(
         eyebrow = "Join NoteMyShow",
         title = "Create your account",
         subtitle = "We'll send a code to verify your e-mail.",
         onBack = onBack,
     ) {
-        val field = { f: RegisterField -> { value: String -> viewModel.onAction(RegisterAction.Field(f, value)) } }
+        val field = { f: RegisterField -> { value: String -> onAction(RegisterAction.Field(f, value)) } }
         NmsTextField(state.name, field(RegisterField.Name), "Full name", Modifier.fillMaxWidth(), Icons.Filled.Person, state.fieldErrors["name"])
         NmsTextField(state.email, field(RegisterField.Email), "E-mail", Modifier.fillMaxWidth(), Icons.Filled.Email, state.fieldErrors["email"], KeyboardType.Email)
         NmsTextField(state.phone, field(RegisterField.Phone), "Mobile number", Modifier.fillMaxWidth(), Icons.Filled.Phone, state.fieldErrors["phone"], KeyboardType.Phone)
         NmsTextField(
             state.password, field(RegisterField.Password), "Password", Modifier.fillMaxWidth(),
             error = state.fieldErrors["password"], keyboardType = KeyboardType.Password, imeAction = ImeAction.Done,
-            onImeAction = { viewModel.onAction(RegisterAction.Submit) }, isPassword = true,
+            onImeAction = { onAction(RegisterAction.Submit) }, isPassword = true,
         )
         AnimatedVisibility(state.message != null) {
             Text(state.message.orEmpty(), color = MaterialTheme.colorScheme.error)
         }
-        NmsButton("Create account", { viewModel.onAction(RegisterAction.Submit) }, Modifier.fillMaxWidth(), loading = state.loading)
+        NmsButton("Create account", { onAction(RegisterAction.Submit) }, Modifier.fillMaxWidth(), loading = state.loading)
     }
 }

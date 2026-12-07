@@ -52,10 +52,20 @@ fun PaymentResultScreen(
     viewModel: PaymentResultViewModel = koinViewModel(key = "result-$bookingId") { parametersOf(bookingId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    PaymentResultContent(state, viewModel::onAction, onDone, onTryAgain)
+}
+
+@Composable
+internal fun PaymentResultContent(
+    state: PaymentResultState,
+    onAction: (PaymentResultAction) -> Unit,
+    onDone: () -> Unit,
+    onTryAgain: () -> Unit,
+) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
         when (val b = state.booking) {
             Async.Loading -> Skeleton(Modifier.fillMaxSize().padding(Spacing.xl))
-            is Async.Failure -> ErrorState(b.error.userMessage(), { viewModel.onAction(PaymentResultAction.Retry) })
+            is Async.Failure -> ErrorState(b.error.userMessage(), { onAction(PaymentResultAction.Retry) })
             is Async.Success -> Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally,

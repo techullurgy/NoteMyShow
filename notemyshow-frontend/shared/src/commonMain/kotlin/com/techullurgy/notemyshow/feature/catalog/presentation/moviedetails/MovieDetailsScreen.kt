@@ -41,6 +41,16 @@ fun MovieDetailsScreen(
     viewModel: MovieDetailsViewModel = koinViewModel(key = "movie-$movieId") { parametersOf(movieId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    MovieDetailsContent(state, viewModel::onAction, onBack, onBook)
+}
+
+@Composable
+internal fun MovieDetailsContent(
+    state: MovieDetailsState,
+    onAction: (MovieDetailsAction) -> Unit,
+    onBack: (() -> Unit)?,
+    onBook: (MovieDetailsDto) -> Unit,
+) {
     val movie = (state.movie as? Async.Success)?.data
     NmsScreen(
         title = movie?.summary?.title ?: "",
@@ -58,14 +68,14 @@ fun MovieDetailsScreen(
     ) { padding ->
         when (val m = state.movie) {
             Async.Loading -> Skeleton(Modifier.fillMaxSize().padding(padding).padding(Spacing.lg))
-            is Async.Failure -> ErrorState(m.error.userMessage(), { viewModel.onAction(MovieDetailsAction.Retry) }, Modifier.padding(padding))
+            is Async.Failure -> ErrorState(m.error.userMessage(), { onAction(MovieDetailsAction.Retry) }, Modifier.padding(padding))
             is Async.Success -> Column(
                 Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column(Modifier.widthIn(max = 920.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                     MovieHeader(m.data.summary)
-                    MovieTabs(m.data, state.tab) { viewModel.onAction(MovieDetailsAction.SelectTab(it)) }
+                    MovieTabs(m.data, state.tab) { onAction(MovieDetailsAction.SelectTab(it)) }
                 }
             }
         }

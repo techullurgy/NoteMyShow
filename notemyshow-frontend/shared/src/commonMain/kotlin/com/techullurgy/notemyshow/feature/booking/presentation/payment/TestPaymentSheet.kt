@@ -74,27 +74,37 @@ fun TestPaymentSheetHost(controller: TestPaymentController) {
         onDismissRequest = { controller.cancel(request) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.xl).padding(bottom = Spacing.xl).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text("Pay ${request.amountLabel}", style = MaterialTheme.typography.titleLarge)
-                Tag("TEST MODE")
-            }
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text("Visa •••• 4242", style = MaterialTheme.typography.titleMedium)
-                    Text("Test card · 12/34 · CVC 123", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            Text(
-                "No real money moves. Choose how this payment should end.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            NmsButton("Pay ${request.amountLabel}", { scope.launch { controller.settle(request, succeeded = true) } }, Modifier.fillMaxWidth())
-            NmsOutlinedButton("Simulate a declined card", { scope.launch { controller.settle(request, succeeded = false) } }, Modifier.fillMaxWidth())
+        TestPaymentSheetContent(
+            amountLabel = request.amountLabel,
+            onApprove = { scope.launch { controller.settle(request, succeeded = true) } },
+            onDecline = { scope.launch { controller.settle(request, succeeded = false) } },
+        )
+    }
+}
+
+/** Sheet body: the amount, a test card, and buttons to approve or decline the simulated payment. */
+@Composable
+internal fun TestPaymentSheetContent(amountLabel: String, onApprove: () -> Unit, onDecline: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.xl).padding(bottom = Spacing.xl).navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Text("Pay $amountLabel", style = MaterialTheme.typography.titleLarge)
+            Tag("TEST MODE")
         }
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text("Visa •••• 4242", style = MaterialTheme.typography.titleMedium)
+                Text("Test card · 12/34 · CVC 123", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Text(
+            "No real money moves. Choose how this payment should end.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        NmsButton("Pay $amountLabel", onApprove, Modifier.fillMaxWidth())
+        NmsOutlinedButton("Simulate a declined card", onDecline, Modifier.fillMaxWidth())
     }
 }

@@ -12,11 +12,17 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techullurgy.notemyshow.core.viewmodel.componentViewModel
 
-/** Self-contained component: owns its own ViewModel through the component store. */
+/** The selected city's display name, from the component-scoped [CityLabelViewModel]. */
 @Composable
-fun CityChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun rememberCityLabel(): String {
     val viewModel = componentViewModel<CityLabelViewModel>("city-label")
     val label by viewModel.label.collectAsStateWithLifecycle()
+    return label
+}
+
+/** Stateless city chip: shows [label] (or a prompt when it is still empty) and opens the picker. */
+@Composable
+fun CityChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     AssistChip(
         onClick = onClick,
         label = { Text(label.ifEmpty { "Select city" }) },
@@ -25,3 +31,7 @@ fun CityChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
+
+/** Self-contained component: owns its own ViewModel through the component store. */
+@Composable
+fun CityChip(onClick: () -> Unit, modifier: Modifier = Modifier) = CityChip(rememberCityLabel(), onClick, modifier)

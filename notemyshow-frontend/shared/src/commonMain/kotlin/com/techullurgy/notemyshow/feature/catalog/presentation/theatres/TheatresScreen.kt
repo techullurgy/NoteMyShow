@@ -30,6 +30,8 @@ import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.result.userMessage
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityChip
+import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityListState
+import com.techullurgy.notemyshow.feature.catalog.presentation.common.rememberCityLabel
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityListAction
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityTheatresViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -43,8 +45,20 @@ fun TheatresScreen(
     viewModel: CityTheatresViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    TheatresContent(state, { viewModel.onAction(CityListAction.Retry) }, selectedTheatreId, onTheatreClick, onChangeCity, rememberCityLabel())
+}
+
+@Composable
+internal fun TheatresContent(
+    state: CityListState<TheatreSummaryDto>,
+    onRetry: () -> Unit,
+    selectedTheatreId: String?,
+    onTheatreClick: (TheatreSummaryDto) -> Unit,
+    onChangeCity: () -> Unit,
+    cityLabel: String,
+) {
     var query by rememberSaveable { mutableStateOf("") }
-    NmsScreen(title = "Cinemas", actions = { CityChip(onChangeCity, Modifier.padding(end = Spacing.sm)) }) { padding ->
+    NmsScreen(title = "Cinemas", actions = { CityChip(cityLabel, onChangeCity, Modifier.padding(end = Spacing.sm)) }) { padding ->
         LazyColumn(
             state = rememberLazyListState(),
             contentPadding = PaddingValues(
@@ -59,7 +73,7 @@ fun TheatresScreen(
             }
             when (val items = state.items) {
                 Async.Loading -> items(5, contentType = { "skeleton" }) { Skeleton(Modifier.fillMaxWidth().height(96.dp)) }
-                is Async.Failure -> item { ErrorState(items.error.userMessage(), { viewModel.onAction(CityListAction.Retry) }) }
+                is Async.Failure -> item { ErrorState(items.error.userMessage(), { onRetry() }) }
                 is Async.Success -> {
                     val visible = items.data.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
                     if (visible.isEmpty()) item { MessageState("No cinemas", "Nothing matches \"$query\".") }

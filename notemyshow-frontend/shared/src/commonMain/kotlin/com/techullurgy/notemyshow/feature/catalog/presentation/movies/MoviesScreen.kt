@@ -36,6 +36,7 @@ import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.result.userMessage
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityChip
+import com.techullurgy.notemyshow.feature.catalog.presentation.common.rememberCityLabel
 import org.koin.compose.viewmodel.koinViewModel
 
 private val ChipsConfig = FlexBoxConfig {
@@ -50,7 +51,7 @@ fun MoviesScreen(
     viewModel: MoviesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    MoviesContent(state, viewModel::onAction, onMovieClick, onChangeCity)
+    MoviesContent(state, viewModel::onAction, onMovieClick, onChangeCity, rememberCityLabel())
 }
 
 @Composable
@@ -59,8 +60,9 @@ internal fun MoviesContent(
     onAction: (MoviesAction) -> Unit,
     onMovieClick: (MovieSummaryDto) -> Unit,
     onChangeCity: () -> Unit,
+    cityLabel: String,
 ) {
-    NmsScreen(title = "Movies", actions = { CityChip(onChangeCity, Modifier.padding(end = Spacing.sm)) }) { padding ->
+    NmsScreen(title = "Movies", actions = { CityChip(cityLabel, onChangeCity, Modifier.padding(end = Spacing.sm)) }) { padding ->
         val fullSpan: (androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(156.dp),

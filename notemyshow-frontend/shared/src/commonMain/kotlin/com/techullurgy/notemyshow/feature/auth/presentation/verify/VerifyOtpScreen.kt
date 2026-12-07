@@ -25,6 +25,11 @@ fun VerifyOtpScreen(
     viewModel: VerifyOtpViewModel = koinViewModel(key = challenge.challengeId) { parametersOf(challenge, destination) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    VerifyOtpContent(state, viewModel::onAction, onBack)
+}
+
+@Composable
+internal fun VerifyOtpContent(state: VerifyOtpState, onAction: (VerifyOtpAction) -> Unit, onBack: () -> Unit) {
     AuthTemplate(
         eyebrow = if (state.isEmail) "E-mail verification" else "OTP verification",
         title = "Enter the code",
@@ -34,20 +39,20 @@ fun VerifyOtpScreen(
         OtpInput(
             code = state.code,
             length = state.challenge.codeLength,
-            onCodeChange = { viewModel.onAction(VerifyOtpAction.CodeChanged(it)) },
+            onCodeChange = { onAction(VerifyOtpAction.CodeChanged(it)) },
             isError = state.error != null,
         )
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         NmsButton(
             text = if (state.isEmail) "Verify e-mail" else "Verify & continue",
-            onClick = { viewModel.onAction(VerifyOtpAction.Verify) },
+            onClick = { onAction(VerifyOtpAction.Verify) },
             modifier = Modifier.fillMaxWidth(),
             loading = state.verifying,
             enabled = state.code.length == state.challenge.codeLength,
         )
         AnimatedContent(state.canResend, label = "resend") { canResend ->
             if (canResend) {
-                NmsTextButton("Resend code", { viewModel.onAction(VerifyOtpAction.Resend) }, Modifier.fillMaxWidth())
+                NmsTextButton("Resend code", { onAction(VerifyOtpAction.Resend) }, Modifier.fillMaxWidth())
             } else {
                 Text(
                     "Resend available in ${state.resendInSeconds}s",

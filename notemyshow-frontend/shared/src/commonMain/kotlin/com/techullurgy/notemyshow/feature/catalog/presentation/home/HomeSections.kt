@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
 import com.techullurgy.notemyshow.common.dto.TheatreSummaryDto
 import com.techullurgy.notemyshow.core.designsystem.atoms.Skeleton
@@ -25,18 +23,11 @@ import com.techullurgy.notemyshow.core.designsystem.organisms.HeroCarousel
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.result.userMessage
-import com.techullurgy.notemyshow.core.viewmodel.componentViewModel
-import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityListAction
-import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityTheatresViewModel
-import com.techullurgy.notemyshow.feature.catalog.presentation.common.NowShowingViewModel
 
-private const val NOW_SHOWING = "now-showing"
-
-/** Top-rated releases. Shares the "now showing" component ViewModel with the rail below. */
+/** Top-rated releases from the "now showing" list. */
 @Composable
-internal fun HeroSection(onMovieClick: (MovieSummaryDto) -> Unit) {
-    val state by componentViewModel<NowShowingViewModel>(NOW_SHOWING).state.collectAsStateWithLifecycle()
-    when (val items = state.items) {
+internal fun HeroSection(items: Async<List<MovieSummaryDto>>, onMovieClick: (MovieSummaryDto) -> Unit) {
+    when (items) {
         Async.Loading -> Skeleton(Modifier.fillMaxWidth().height(220.dp).padding(horizontal = Spacing.lg))
         is Async.Failure -> Unit
         is Async.Success -> HeroCarousel(
@@ -47,29 +38,35 @@ internal fun HeroSection(onMovieClick: (MovieSummaryDto) -> Unit) {
 }
 
 @Composable
-internal fun NowShowingRail(onMovieClick: (MovieSummaryDto) -> Unit, onSeeAll: () -> Unit) {
-    val viewModel = componentViewModel<NowShowingViewModel>(NOW_SHOWING)
-    val state by viewModel.state.collectAsStateWithLifecycle()
+internal fun NowShowingRail(
+    items: Async<List<MovieSummaryDto>>,
+    onRetry: () -> Unit,
+    onMovieClick: (MovieSummaryDto) -> Unit,
+    onSeeAll: () -> Unit,
+) {
     Rail(
         title = "Now showing",
         eyebrow = "In cinemas",
         onSeeAll = onSeeAll,
-        items = state.items,
-        onRetry = { viewModel.onAction(CityListAction.Retry) },
+        items = items,
+        onRetry = onRetry,
         key = { it.id },
     ) { movie -> MovieCard(movie, { onMovieClick(movie) }, Modifier.width(150.dp)) }
 }
 
 @Composable
-internal fun TheatresRail(onTheatreClick: (TheatreSummaryDto) -> Unit, onSeeAll: () -> Unit) {
-    val viewModel = componentViewModel<CityTheatresViewModel>("city-theatres")
-    val state by viewModel.state.collectAsStateWithLifecycle()
+internal fun TheatresRail(
+    items: Async<List<TheatreSummaryDto>>,
+    onRetry: () -> Unit,
+    onTheatreClick: (TheatreSummaryDto) -> Unit,
+    onSeeAll: () -> Unit,
+) {
     Rail(
         title = "Cinemas near you",
         eyebrow = "Theatres",
         onSeeAll = onSeeAll,
-        items = state.items,
-        onRetry = { viewModel.onAction(CityListAction.Retry) },
+        items = items,
+        onRetry = onRetry,
         key = { it.id },
     ) { theatre -> TheatreCard(theatre, { onTheatreClick(theatre) }, Modifier.width(280.dp)) }
 }

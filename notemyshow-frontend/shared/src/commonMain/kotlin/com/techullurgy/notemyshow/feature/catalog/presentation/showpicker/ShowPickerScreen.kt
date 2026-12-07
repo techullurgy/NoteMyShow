@@ -33,6 +33,7 @@ import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.result.userMessage
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.DatedShowsAction
+import com.techullurgy.notemyshow.feature.catalog.presentation.common.DatedShowsState
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -45,7 +46,18 @@ fun ShowPickerScreen(
     viewModel: ShowPickerViewModel = koinViewModel(key = "shows-$movieId") { parametersOf(movieId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val onAction = viewModel::onAction
+    ShowPickerContent(movieTitle, state, viewModel::onAction, onBack, onShowClick)
+}
+
+@Composable
+internal fun ShowPickerContent(
+    movieTitle: String,
+    state: DatedShowsState<TheatreShowsDto>,
+    onAction: (DatedShowsAction) -> Unit,
+    onBack: () -> Unit,
+    onShowClick: (ShowDto, TheatreSummaryDto) -> Unit,
+) {
+    val onAction = onAction
     NmsScreen(title = movieTitle, subtitle = "Pick a showtime", onBack = onBack) { padding ->
         val full: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
         LazyVerticalGrid(

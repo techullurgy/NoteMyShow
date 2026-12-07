@@ -38,6 +38,8 @@ import com.techullurgy.notemyshow.core.result.dataOrNull
 import com.techullurgy.notemyshow.core.result.userMessage
 import com.techullurgy.notemyshow.core.viewmodel.componentViewModel
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.DatedShowsAction
+import com.techullurgy.notemyshow.feature.catalog.presentation.common.DatedShowsState
+import com.techullurgy.notemyshow.common.dto.TheatreDetailsDto
 import org.koin.core.parameter.parametersOf
 
 /** Detail pane of the theatres list-detail scene. [onBack] is null when shown beside the list. */
@@ -51,6 +53,18 @@ fun TheatreDetailsScreen(
     val showsVm = componentViewModel<TheatreShowsViewModel>("shows-$theatreId") { parametersOf(theatreId) }
     val details by info.state.collectAsStateWithLifecycle()
     val shows by showsVm.state.collectAsStateWithLifecycle()
+    TheatreDetailsContent(details, shows, info::retry, showsVm::onAction, onBack, onShowClick)
+}
+
+@Composable
+internal fun TheatreDetailsContent(
+    details: Async<TheatreDetailsDto>,
+    shows: DatedShowsState<MovieShowsDto>,
+    onRetryInfo: () -> Unit,
+    onShowsAction: (DatedShowsAction) -> Unit,
+    onBack: (() -> Unit)?,
+    onShowClick: (ShowDto, MovieSummaryDto, TheatreSummaryDto) -> Unit,
+) {
     val theatre = details.dataOrNull?.theatre
 
     NmsScreen(title = theatre?.name ?: "Cinema", subtitle = theatre?.address, onBack = onBack) { padding ->
@@ -63,14 +77,14 @@ fun TheatreDetailsScreen(
             item(key = "info", contentType = "info") {
                 when (val d = details) {
                     Async.Loading -> Skeleton(Modifier.fillMaxWidth().height(80.dp).padding(horizontal = Spacing.lg))
-                    is Async.Failure -> ErrorState(d.error.userMessage(), info::retry)
+                    is Async.Failure -> ErrorState(d.error.userMessage(), onRetryInfo)
                     is Async.Success -> TheatreInfo(d.data)
                 }
             }
             item(key = "dates", contentType = "dates") {
-                DateStrip(shows.dates, shows.selectedDate, { showsVm.onAction(DatedShowsAction.SelectDate(it)) })
+                DateStrip(shows.dates, shows.selectedDate, { onShowsAction(DatedShowsAction.SelectDate(it)) })
             }
-            movieRows(shows.items, onRetry = { showsVm.onAction(DatedShowsAction.Retry) }) { show, movie ->
+            movieRows(shows.items, onRetry = { onShowsAction(DatedShowsAction.Retry) }) { show, movie ->
                 theatre?.let { onShowClick(show, movie, it) }
             }
         }

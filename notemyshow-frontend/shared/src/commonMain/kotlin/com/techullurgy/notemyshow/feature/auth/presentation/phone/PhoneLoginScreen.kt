@@ -28,18 +28,23 @@ fun PhoneLoginScreen(
             is PhoneLoginEvent.CodeSent -> onCodeSent(event.challenge, event.phone)
         }
     }
+    PhoneLoginContent(state, viewModel::onAction, onBack)
+}
+
+@Composable
+internal fun PhoneLoginContent(state: PhoneLoginState, onAction: (PhoneLoginAction) -> Unit, onBack: () -> Unit) {
     AuthTemplate("Quick sign in", "Log in with your mobile", "We'll text you a one-time password.", onBack) {
         NmsTextField(
             value = state.phone,
-            onValueChange = { viewModel.onAction(PhoneLoginAction.PhoneChanged(it)) },
+            onValueChange = { onAction(PhoneLoginAction.PhoneChanged(it)) },
             label = "Mobile number",
             leadingIcon = Icons.Filled.Phone,
             error = state.error,
             keyboardType = KeyboardType.Phone,
             imeAction = ImeAction.Done,
-            onImeAction = { viewModel.onAction(PhoneLoginAction.Submit) },
+            onImeAction = { onAction(PhoneLoginAction.Submit) },
             modifier = Modifier.fillMaxWidth(),
         )
-        NmsButton("Send OTP", { viewModel.onAction(PhoneLoginAction.Submit) }, Modifier.fillMaxWidth(), loading = state.loading)
+        NmsButton("Send OTP", { onAction(PhoneLoginAction.Submit) }, Modifier.fillMaxWidth(), loading = state.loading)
     }
 }

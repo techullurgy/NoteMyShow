@@ -46,43 +46,50 @@ internal fun QuantityPickerSheet(
 ) {
     var quantity by rememberSaveable { mutableIntStateOf(initial) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.xl).padding(bottom = Spacing.xl).navigationBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-        ) {
-            Text("How many seats?", style = MaterialTheme.typography.titleLarge)
-            AnimatedContent(
-                targetState = quantity,
-                transitionSpec = { (scaleIn(spring(Spring.DampingRatioMediumBouncy)) + fadeIn()) togetherWith fadeOut() },
-                label = "seatsIcon",
-            ) { count ->
-                Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                    repeat(count) {
-                        Icon(NmsIcons.Seat, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-                    }
+        QuantityPicker(quantity, max, { quantity = it }, onConfirm)
+    }
+}
+
+/** Sheet body: seat icons for the current count, one bubble per allowed count, and the confirm button. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun QuantityPicker(quantity: Int, max: Int, onQuantityChange: (Int) -> Unit, onConfirm: (Int) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Spacing.xl).padding(bottom = Spacing.xl).navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+    ) {
+        Text("How many seats?", style = MaterialTheme.typography.titleLarge)
+        AnimatedContent(
+            targetState = quantity,
+            transitionSpec = { (scaleIn(spring(Spring.DampingRatioMediumBouncy)) + fadeIn()) togetherWith fadeOut() },
+            label = "seatsIcon",
+        ) { count ->
+            Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                repeat(count) {
+                    Icon(NmsIcons.Seat, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
                 }
             }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                for (n in 1..max) {
-                    val selected = n == quantity
-                    Surface(
-                        onClick = { quantity = n },
-                        shape = CircleShape,
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(44.dp),
-                    ) {
-                        androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                            Text("$n", style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-            }
-            NmsButton("Select $quantity ${if (quantity == 1) "seat" else "seats"}", { onConfirm(quantity) }, Modifier.fillMaxWidth())
         }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            for (n in 1..max) {
+                val selected = n == quantity
+                Surface(
+                    onClick = { onQuantityChange(n) },
+                    shape = CircleShape,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                        Text("$n", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        }
+        NmsButton("Select $quantity ${if (quantity == 1) "seat" else "seats"}", { onConfirm(quantity) }, Modifier.fillMaxWidth())
     }
 }
