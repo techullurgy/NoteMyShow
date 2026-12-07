@@ -8,9 +8,6 @@ on:
       - main
     paths:
       - "**/src*/**/*.kt"
-      # Re-run when the pipeline itself changes, so a fix to it is exercised.
-      - ".github/workflows/compose-previews.yml"
-      - ".github/scripts/render-previews.sh"
 
 permissions:
   contents: write # create/edit the draft release and its asset
