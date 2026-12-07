@@ -22,9 +22,26 @@ is_android_app() {
 mapfile -t BUILDS < <(find "$REPO" \( -name build -o -name .gradle -o -name node_modules \) -prune -o \
   \( -name settings.gradle.kts -o -name settings.gradle \) -print | xargs -r -n1 dirname | sort -u)
 
+# Runs an Android CLI command in a build dir, retrying transient failures (such as a Gradle
+# plugin that momentarily fails to resolve). Leaves the JSON result in $WORK/<name>.json.
+cli_json() {
+  local name="$1" dir="$2"; shift 2
+  local attempt
+  for attempt in 1 2 3; do
+    (cd "$dir" && android "$@") > "$WORK/$name.raw" 2> "$WORK/$name.err" || true
+    # The CLI may print progress lines before the JSON document.
+    sed -n '/^{/,$p' "$WORK/$name.raw" > "$WORK/$name.json"
+    jq -e '.success' "$WORK/$name.json" > /dev/null 2>&1 && return 0
+    (( attempt < 3 )) && { echo "Attempt $attempt failed; retrying in $((attempt * 15))s"; sleep $((attempt * 15)); }
+  done
+  cat "$WORK/$name.raw" "$WORK/$name.err" >&2
+  return 1
+}
+
 echo '[]' > "$WORK/manifest.json"
 total=0
 failed=0
+modules=0
 
 for build in "${BUILDS[@]}"; do
   rel_build="$(realpath --relative-to="$REPO" "$build")"
@@ -36,13 +53,12 @@ for build in "${BUILDS[@]}"; do
     rel_module="$(realpath --relative-to="$build" "$module_dir")"
     gradle_path=":${rel_module//\//:}"
     dest="$OUT/$rel_build/$rel_module"
+    modules=$((modules + 1))
     echo "::group::Previews of $gradle_path in $rel_build"
 
     # List previews of the module and of the workspace modules it depends on (--all).
-    (cd "$build" && android preview list --all --format=json "?$gradle_path") > "$WORK/list.raw" 2> "$WORK/list.err" || true
-    if ! sed -n '/^{/,$p' "$WORK/list.raw" > "$WORK/list.json" || ! jq -e '.success' "$WORK/list.json" > /dev/null 2>&1; then
+    if ! cli_json list "$build" preview list --all --format=json "?$gradle_path"; then
       echo "::error title=Preview listing failed::$gradle_path in $rel_build"
-      cat "$WORK/list.raw" "$WORK/list.err" >&2
       failed=$((failed + 1))
       echo "::endgroup::"
       continue
@@ -55,14 +71,11 @@ for build in "${BUILDS[@]}"; do
       args=()
       for fqn in "${FQNS[@]}"; do args+=("--fqn=$fqn"); done
       mkdir -p "$dest"
-      (cd "$build" && android preview render --format=json --output="$dest" "${args[@]}" "?$gradle_path") \
-        > "$WORK/render.raw" 2> "$WORK/render.err" || true
-      if sed -n '/^{/,$p' "$WORK/render.raw" > "$WORK/render.json" && jq -e '.success' "$WORK/render.json" > /dev/null 2>&1; then
+      if cli_json render "$build" preview render --format=json --output="$dest" "${args[@]}" "?$gradle_path"; then
         # Store image paths relative to the archive root.
         results="$(jq --arg root "$OUT/" '[.results[] | .imagePath |= (if . then ltrimstr($root) else . end)]' "$WORK/render.json")"
       else
         echo "::error title=Preview rendering failed::$gradle_path in $rel_build"
-        cat "$WORK/render.raw" "$WORK/render.err" >&2
         failed=$((failed + 1))
       fi
     fi
@@ -95,5 +108,5 @@ cp "$WORK/manifest.json" "$OUT/previews.json"
 } > "$OUT/SUMMARY.md"
 
 echo "Rendered $total preview(s); $failed module step(s) failed."
-(( $(jq 'length' "$OUT/previews.json") > 0 )) || { echo "::error::No Android application modules found"; exit 1; }
+(( modules > 0 )) || { echo "::error::No Android application modules found"; exit 1; }
 (( failed == 0 ))
