@@ -224,7 +224,7 @@ fun InteractiveSeatGrid(
 
 #### Platform Abstraction (`commonMain`):
 ```kotlin
-// commonMain/kotlin/com/notemyshow/platform/StripeLauncher.kt
+// src/com/notemyshow/platform/StripeLauncher.kt
 expect class StripeLauncher {
     fun launchPaymentSheet(
         paymentIntentClientSecret: String,
@@ -241,7 +241,7 @@ sealed interface PaymentResult {
 
 #### Android Implementation (`androidMain`):
 ```kotlin
-// androidMain/kotlin/com/notemyshow/platform/StripeLauncher.kt
+// src@android/com/notemyshow/platform/StripeLauncher.kt
 actual class StripeLauncher(private val activity: ComponentActivity) {
     actual fun launchPaymentSheet(
         paymentIntentClientSecret: String,
@@ -254,7 +254,7 @@ actual class StripeLauncher(private val activity: ComponentActivity) {
 
 #### iOS Implementation (`iosMain`):
 ```kotlin
-// iosMain/kotlin/com/notemyshow/platform/StripeLauncher.kt
+// src@ios/com/notemyshow/platform/StripeLauncher.kt
 actual class StripeLauncher {
     actual fun launchPaymentSheet(
         paymentIntentClientSecret: String,

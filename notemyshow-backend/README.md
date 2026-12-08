@@ -36,7 +36,7 @@ config/   *Wiring: the composition root that binds ports to adapters
 ```
 
 Every external dependency sits behind a port, for example `SeatLockStore`, `PaymentProvider`,
-`BookingRepository` or `OtpSender`. That keeps the domain testable with fakes: see `*/src/test/**/domain`.
+`BookingRepository` or `OtpSender`. That keeps the domain testable with fakes: see `*/test/**/domain`.
 
 ## Seat inventory and the booking SAGA
 

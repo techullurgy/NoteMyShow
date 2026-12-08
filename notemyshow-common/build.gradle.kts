@@ -15,6 +15,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+apply(from = rootDir.resolve("../gradle/source-layout.gradle"))
+
 group = "com.techullurgy.notemyshow"
 version = "1.0.0"
 

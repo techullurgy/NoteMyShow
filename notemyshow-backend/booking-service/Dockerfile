@@ -2,7 +2,7 @@
 # ../gradle/app.versions.toml. From the root: docker build -f notemyshow-backend/booking-service/Dockerfile .
 FROM gradle:9.9.3-jdk25 AS build
 WORKDIR /workspace
-COPY gradle/*.toml gradle/
+COPY gradle/*.toml gradle/source-layout.gradle gradle/
 COPY notemyshow-common notemyshow-common
 COPY notemyshow-backend notemyshow-backend
 RUN gradle --no-daemon -q -p notemyshow-backend :booking-service:bootJar \

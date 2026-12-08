@@ -1,0 +1,92 @@
+/*
+ * Flat source layout for the Gradle builds. Apply it from a module's build script:
+ *
+ *     apply(from = rootDir.resolve("../gradle/source-layout.gradle"))
+ *
+ * Every Kotlin source set maps onto folders at the module root:
+ *
+ *     commonMain / main     -> src/                  resources/
+ *     <platform>Main        -> src@<platform>/       resources@<platform>/
+ *     commonTest / test     -> test/                 testResources/
+ *     <platform>Test        -> test@<platform>/      testResources@<platform>/
+ *
+ * e.g. androidMain -> src@android, iosMain -> src@ios, jvmTest -> test@jvm, webMain -> src@web.
+ * Compose resources live in composeResources/. An Android application keeps its manifest in
+ * src/AndroidManifest.xml, resources in res/ and assets in assets/.
+ *
+ * Folders are added to each source set rather than replacing its list, so directories that
+ * plugins generate (Compose resource accessors, KSP output) stay registered.
+ *
+ * Written in Groovy so one script serves every kind of module without putting the Kotlin,
+ * Android or Compose Gradle plugins on its own classpath.
+ */
+
+/** Maps a source-set name to [isMain, platform], or null if it is not a main/test source set. */
+def layoutOf(String name) {
+    switch (name) {
+        case 'main': return [true, null]
+        case 'test': return [false, null]
+        // The Android KMP target names its unit and instrumented tests host/device tests.
+        case 'androidHostTest': return [false, 'android']
+        case 'androidDeviceTest': return [false, 'androidDevice']
+    }
+    if (name.endsWith('Main')) return [true, name - ~/Main$/]
+    if (name.endsWith('Test')) return [false, name - ~/Test$/]
+    return null
+}
+
+def dirsOf(boolean isMain, String platform) {
+    def suffix = (platform == null || platform == 'common') ? '' : "@$platform"
+    [
+        code     : file((isMain ? 'src' : 'test') + suffix),
+        resources: file((isMain ? 'resources' : 'testResources') + suffix),
+    ]
+}
+
+def useFlatLayoutForKotlin = {
+    kotlin.sourceSets.configureEach { sourceSet ->
+        def mapped = layoutOf(sourceSet.name)
+        if (mapped == null) return
+        def dirs = dirsOf(mapped[0], mapped[1])
+        sourceSet.kotlin.srcDir(dirs.code)
+        sourceSet.resources.srcDir(dirs.resources)
+    }
+}
+
+plugins.withId('org.jetbrains.kotlin.multiplatform', useFlatLayoutForKotlin)
+plugins.withId('org.jetbrains.kotlin.jvm', useFlatLayoutForKotlin)
+
+// Java source sets of JVM modules point at the same folders (Java files may sit beside Kotlin).
+plugins.withId('java') {
+    sourceSets.configureEach { sourceSet ->
+        def mapped = layoutOf(sourceSet.name)
+        if (mapped == null) return
+        def dirs = dirsOf(mapped[0], mapped[1])
+        sourceSet.java.srcDir(dirs.code)
+        sourceSet.resources.srcDir(dirs.resources)
+    }
+}
+
+plugins.withId('org.jetbrains.compose') {
+    plugins.withId('org.jetbrains.kotlin.multiplatform') {
+        compose.resources {
+            customDirectory('commonMain', provider { layout.projectDirectory.dir('composeResources') })
+        }
+    }
+}
+
+plugins.withId('com.android.application') {
+    android.sourceSets.configureEach { sourceSet ->
+        def mapped = layoutOf(sourceSet.name)
+        if (mapped == null) return
+        def dirs = dirsOf(mapped[0], mapped[1])
+        sourceSet.kotlin.srcDir(dirs.code)
+        sourceSet.java.srcDir(dirs.code)
+        sourceSet.resources.srcDir(dirs.resources)
+        if (mapped[0] && mapped[1] == null) {
+            sourceSet.manifest.srcFile('src/AndroidManifest.xml')
+            sourceSet.res.srcDir('res')
+            sourceSet.assets.srcDir('assets')
+        }
+    }
+}

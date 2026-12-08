@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+apply(from = rootDir.resolve("../gradle/source-layout.gradle"))
+
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get())

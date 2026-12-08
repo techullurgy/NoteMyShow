@@ -10,6 +10,8 @@ plugins {
     alias(libs.plugins.mokkery)
 }
 
+apply(from = rootDir.resolve("../gradle/source-layout.gradle"))
+
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-Xexplicit-backing-fields", "-Xcontext-parameters")

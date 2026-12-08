@@ -20,10 +20,24 @@ In the app, `NmsLogo` (`core/designsystem/atoms`) draws the same ticket. The pal
 `theme/Color.kt` comes from the icon: Ember `#FD5200`, its shadow EmberDeep `#B83B00`, and Paper
 white. Gold, Mint and Rose are kept only for ratings, success and errors.
 
+## Source layout
+
+All builds are plain Gradle. `gradle/source-layout.gradle` (repository root) maps each source set to a
+flat folder at the module root:
+
+| Source set | Folder |
+|---|---|
+| `commonMain` / `main` | `src/`, `resources/` |
+| `<platform>Main` | `src@<platform>/` (e.g. `src@android`, `src@ios`, `src@jvm`, `src@web`) |
+| `commonTest` / `test` | `test/`, `testResources/` |
+| `<platform>Test` | `test@<platform>/` (e.g. `test@jvm`, `test@android`) |
+| Compose resources | `composeResources/` |
+| Android app | `src/AndroidManifest.xml`, `res/`, `assets/` |
+
 ## Architecture
 
 ```
-shared/src/commonMain/kotlin/com/techullurgy/notemyshow/
+shared/src/com/techullurgy/notemyshow/
   app/        App root, Koin start-up, Navigation 3 graphs (auth / main), transitions
   core/       designsystem (atoms → molecules → organisms), mvi, navigation, network (Ktor),
               result, storage, viewmodel helpers

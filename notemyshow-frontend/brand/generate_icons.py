@@ -10,7 +10,7 @@ from shapely.geometry import LineString, Polygon
 
 SRC = os.path.dirname(os.path.abspath(__file__))  # this brand/ folder
 FE = os.path.dirname(SRC)                            # notemyshow-frontend
-RES = f"{FE}/androidApp/src/main/res"
+RES = f"{FE}/androidApp/res"
 
 EMBER, DEEP = "#FD5200", "#B83B00"
 VB = 1270.59                 # SVG viewBox size, centred on 0
@@ -168,7 +168,7 @@ def main():
     icon.save(f"{desk}/icon.icns")
 
     # Web favicon (SVG) and touch icon.
-    web = f"{FE}/webApp/src/webMain/resources"
+    web = f"{FE}/webApp/resources@web"
     with open(f"{SRC}/android_launchers/ic_launcher_foreground.svg") as f:
         fg = f.read().split("?>", 1)[1]
     inner = fg[fg.index(">") + 1: fg.rindex("</svg>")]

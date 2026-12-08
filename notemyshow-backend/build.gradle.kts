@@ -23,6 +23,7 @@ subprojects {
     apply(plugin = "org.jetbrains.kotlin.plugin.spring")
     apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
     apply(plugin = "io.spring.dependency-management")
+    apply(from = rootDir.resolve("../gradle/source-layout.gradle"))
 
     extensions.configure<KotlinJvmProjectExtension> {
         jvmToolchain(catalog.versions.java.get().toInt())
