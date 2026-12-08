@@ -3,7 +3,7 @@
 services:
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: notemyshow
       POSTGRES_PASSWORD: notemyshow
@@ -16,7 +16,7 @@ services:
       retries: 20
 
   mongo:
-    image: mongo:8
+    image: mongo:9
     ports: ["27017:27017"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]

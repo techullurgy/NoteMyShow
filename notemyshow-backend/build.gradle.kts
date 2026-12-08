@@ -25,7 +25,7 @@ subprojects {
     apply(plugin = "io.spring.dependency-management")
 
     extensions.configure<KotlinJvmProjectExtension> {
-        jvmToolchain(21)
+        jvmToolchain(catalog.versions.java.get().toInt())
         compilerOptions {
             freeCompilerArgs.addAll("-Xjsr305=strict", "-Xannotation-default-target=param-property")
         }
@@ -34,7 +34,9 @@ subprojects {
     extensions.configure<DependencyManagementExtension> {
         imports {
             mavenBom("org.springframework.boot:spring-boot-dependencies:${catalog.versions.springBoot.get()}") {
-                // Keep kotlinx in step with the shared common build instead of Boot's defaults.
+                // Keep Kotlin and kotlinx in step with the catalog instead of Boot's defaults. Without
+                // kotlin.version, Boot's BOM also pins the Kotlin plugin's own build-tools classpath.
+                bomProperty("kotlin.version", catalog.versions.kotlin.get())
                 bomProperty("kotlin-coroutines.version", catalog.versions.kotlinx.coroutines.get())
                 bomProperty("kotlin-serialization.version", catalog.versions.kotlinx.serialization.get())
             }

@@ -17,10 +17,15 @@ class JsonCodecConfiguration {
     @Bean
     fun platformJson(): Json = PlatformJson
 
+    /**
+     * Since Spring 7.1 the kotlinx codecs only take `@Serializable` classes by default, leaving
+     * plain Kotlin types (`List<String>`, `Map<String, String>`) to Jackson, which is not used here.
+     * Accept every type; the codec still declines any type kotlinx has no serializer for.
+     */
     @Bean
     fun kotlinxCodecCustomizer(json: Json) = CodecCustomizer { configurer ->
-        configurer.defaultCodecs().kotlinSerializationJsonDecoder(KotlinSerializationJsonDecoder(json))
-        configurer.defaultCodecs().kotlinSerializationJsonEncoder(KotlinSerializationJsonEncoder(json))
+        configurer.defaultCodecs().kotlinSerializationJsonDecoder(KotlinSerializationJsonDecoder(json) { true })
+        configurer.defaultCodecs().kotlinSerializationJsonEncoder(KotlinSerializationJsonEncoder(json) { true })
     }
 }
 

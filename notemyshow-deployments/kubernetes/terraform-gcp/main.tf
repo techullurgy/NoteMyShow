@@ -30,8 +30,8 @@ resource "google_container_cluster" "primary" {
   network    = google_compute_network.vpc.name
   subnetwork = google_compute_subnetwork.subnet.name
 
-  remove_default_node_pool = true
-  initial_node_count       = 1
+  # No default node pool: the node pool resource below adds the nodes.
+  initial_node_count = 0
 
   deletion_protection = false
 

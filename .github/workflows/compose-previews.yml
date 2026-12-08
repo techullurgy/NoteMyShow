@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Derive release names
         id: names
@@ -41,13 +41,13 @@ jobs:
           echo "zip=Previews-$safe.zip" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Install Android CLI
         run: |
@@ -57,8 +57,11 @@ jobs:
       - name: Download Android SDK
         run: |
           compile_sdk="$(sed -n 's/^android-compileSdk *= *"\(.*\)"/\1/p' gradle/app.versions.toml)"
+          compile_sdk_minor="$(sed -n 's/^android-compileSdkMinor *= *"\(.*\)"/\1/p' gradle/app.versions.toml)"
           mkdir -p "$ANDROID_HOME"
-          android --sdk="$ANDROID_HOME" sdk install platform-tools "platforms/android-${compile_sdk}.0" build-tools/36.0.0
+          # build-tools: the default revision of the Android Gradle Plugin in the catalog.
+          android --sdk="$ANDROID_HOME" sdk install platform-tools \
+            "platforms/android-${compile_sdk}.${compile_sdk_minor:-0}" build-tools/36.0.0
           android --sdk="$ANDROID_HOME" sdk list
           # The committed local.properties points at a developer machine; point every Gradle
           # build at the SDK just installed (this checkout only, nothing is committed).

@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /**
  * Shared contract between the Spring Boot backend and the Compose Multiplatform clients.
@@ -18,9 +19,11 @@ group = "com.techullurgy.notemyshow"
 version = "1.0.0"
 
 kotlin {
-    jvmToolchain(21)
-
-    jvm()
+    // Target a bytecode level rather than a toolchain, so any JDK >= jvmTarget builds it
+    // (the backend images carry only a newer JDK). Android consumes this jvm variant.
+    jvm {
+        compilerOptions { jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvmTarget.get())) }
+    }
     iosArm64()
     iosSimulatorArm64()
     js { browser() }
@@ -37,4 +40,9 @@ kotlin {
             implementation(libs.kotlin.test)
         }
     }
+}
+
+// Keep any Java compilation of the jvm target on the same level as the Kotlin bytecode.
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(libs.versions.jvmTarget.get().toInt())
 }

@@ -80,7 +80,7 @@ Tests (domain tests plus the platform integration test):
 gradle test
 ```
 
-The checked-in wrapper points at a local distribution, so use a Gradle 9.5+ install or regenerate the wrapper.
+Use the checked-in wrapper (`./gradlew`, Gradle 9.9.3). The services build and run on JDK 25; `notemyshow-common` is compiled to Java 21 bytecode so the Android app can consume it.
 
 ## Configuration
 

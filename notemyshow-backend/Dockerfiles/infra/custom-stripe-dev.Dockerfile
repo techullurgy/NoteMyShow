@@ -1,4 +1,4 @@
-FROM stripe/stripe-cli:v1.35.1
+FROM stripe/stripe-cli:v1.56.1
 
 COPY ./infra-helpers/stripe/entrypoint.sh /entrypoint.sh
 

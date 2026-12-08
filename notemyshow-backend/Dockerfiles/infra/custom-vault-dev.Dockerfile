@@ -1,4 +1,4 @@
-FROM hashicorp/vault:1.21
+FROM hashicorp/vault:2.2
 
 COPY ./infra-helpers/vault/entrypoint.sh /entrypoint.sh
 COPY ./infra-helpers/vault/secrets /secrets

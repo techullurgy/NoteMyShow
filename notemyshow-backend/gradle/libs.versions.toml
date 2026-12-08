@@ -1,11 +1,13 @@
 [versions]
-kotlin = "2.4.0"
-springBoot = "4.1.0"
+# JDK the services are compiled for and run on (current LTS).
+java = "25"
+kotlin = "2.5.0"
+springBoot = "4.2.0"
 springDependencyManagement = "1.1.7"
-springCloud = "2025.1.2"
-kotlinx-serialization = "1.11.0"
+springCloud = "2026.0.0"
+kotlinx-serialization = "1.13.0"
 kotlinx-coroutines = "1.11.0"
-stripe-java = "33.2.0"
+stripe-java = "34.2.0"
 notemyshow-common = "1.0.0"
 
 [libraries]

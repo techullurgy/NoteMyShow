@@ -805,7 +805,7 @@ kubectl apply -f ../argocd/application.yaml
 | System Component | Architectural Domain | Core Build Dependencies | Inter-Module Technical Relationships | Runtime Execution Lifecycle |
 | :--- | :--- | :--- | :--- | :--- |
 | **`notemyshow-frontend/shared`** | Multiplatform UI & Domain | Compose Multiplatform, Ktor Client, Coroutines | Consumed by `androidApp` (Gradle) and `iosApp` (Xcode Framework). | Compiles into KLIB for Android and Native Framework for iOS. |
-| **`notemyshow-frontend/androidApp`**| Android Application Launcher | Jetpack Activity, Android SDK 34 | Wraps `shared` KMP module into Android Application package (`.apk`). | Launched by Android OS Application Process. |
+| **`notemyshow-frontend/androidApp`**| Android Application Launcher | Jetpack Activity, Android SDK 37.2 | Wraps `shared` KMP module into Android Application package (`.apk`). | Launched by Android OS Application Process. |
 | **`notemyshow-frontend/iosApp`** | iOS Application Launcher | SwiftUI, Xcode 15 Build Tools | Imports `shared.xcframework` produced by Kotlin Multiplatform. | Launched by iOS Application Main Loop. |
 | **`gateway-service`** | Backend Edge Routing | Spring Cloud Gateway, Netty | Routes incoming API requests to downstream microservices on ports `8081-8088`. | Non-blocking Event Loop processing API requests. |
 | **`auth-service`** | Authentication & Security | Spring Security, JWT, Spring Data JPA | Interacts with PostgreSQL `users` table; issues JWT tokens to Frontend. | Validates credentials and generates signed tokens. |
@@ -816,7 +816,7 @@ kubectl apply -f ../argocd/application.yaml
 | **`booking-service`** | Transaction Orchestration | Spring Data JPA, Spring Web | SAGA Orchestrator coordinating `show-service` and `payment-service`. | Manages stateful ticket booking transactions. |
 | **`payment-service`** | Payment Processing | Stripe Java SDK, Spring Data JPA | Interacts with Stripe API; receives Stripe Webhooks; updates Postgres. | Payment Intent processor and Webhook receiver. |
 | **`notification-service`**| Communications Dispatch | Spring Email, Twilio SMS SDK | Consumes booking confirmation events; dispatches SMS and Email tickets. | Async message listener processing ticket deliveries. |
-| **`terraform-aws` / `gcp`** | Infrastructure Provisioning | Terraform 1.5+, AWS/Google Providers | Provisions VPCs, EKS/GKE clusters, node pools, and remote state backends. | Declarative state engine creating cloud resources. |
+| **`terraform-aws` / `gcp`** | Infrastructure Provisioning | Terraform 1.17+, AWS 6.x / Google 8.x providers | Provisions VPCs, EKS/GKE clusters, node pools, and remote state backends. | Declarative state engine creating cloud resources. |
 | **`helm` Chart** | Kubernetes Packaging | Helm 3.12+, Kubernetes Specs | Packages microservices, PostgreSQL, MongoDB, Redis into K8s manifests. | Deployed into Kubernetes via ArgoCD GitOps engine. |
 
 ---
