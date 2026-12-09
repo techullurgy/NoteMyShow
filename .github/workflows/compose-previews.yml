@@ -1,7 +1,8 @@
 name: Compose Previews
 
-# Renders every Compose @Preview of every Android application module and publishes them as
-# Previews-<branch>.zip on a draft release named Previews-<branch>, updated on each push.
+# Renders every Compose @Preview of every Android application module, builds the debug APK and the
+# fake-server jar, and publishes all three on a draft release named Previews-<branch>, updated on
+# each push: Previews-<branch>.zip, android-debug.apk and notemyshow-fake-server.jar.
 on:
   push:
     branches-ignore:
@@ -72,6 +73,20 @@ jobs:
       - name: Render all previews
         run: .github/scripts/render-previews.sh "$RUNNER_TEMP/previews"
 
+      - name: Build debug APK
+        working-directory: notemyshow-frontend
+        run: |
+          ./gradlew --no-daemon :androidApp:assembleDebug
+          apk="$(find androidApp/build/outputs/apk/debug -name '*.apk' | head -n1)"
+          test -n "$apk"
+          cp "$apk" "$RUNNER_TEMP/android-debug.apk"
+
+      - name: Build fake-server jar
+        working-directory: notemyshow-fake-server
+        run: |
+          ./gradlew --no-daemon fatJar
+          cp build/libs/notemyshow-fake-server.jar "$RUNNER_TEMP/notemyshow-fake-server.jar"
+
       - name: Package previews
         env:
           # Not "ZIP": Info-ZIP reads $ZIP as default options, which misplaces the archive.
@@ -95,7 +110,7 @@ jobs:
             echo "- Commit: [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
             echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "- Updated: $(date -u '+%Y-%m-%d %H:%M UTC')"
-            echo "- Asset: \`$ARCHIVE\`"
+            echo "- Assets: \`$ARCHIVE\`, \`android-debug.apk\` (debug build, installable), \`notemyshow-fake-server.jar\` (\`java -jar\`, listens on :8080)"
             echo
             cat "$RUNNER_TEMP/previews/SUMMARY.md"
           } > "$notes"
@@ -104,13 +119,15 @@ jobs:
           existing="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
             --jq ".[] | select(.name == \"$RELEASE\") | .tag_name" | head -n1)"
 
+          ASSETS=("$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/android-debug.apk" "$RUNNER_TEMP/notemyshow-fake-server.jar")
+
           if [ -z "$existing" ]; then
-            gh release create "$RELEASE" "$RUNNER_TEMP/$ARCHIVE" \
+            gh release create "$RELEASE" "${ASSETS[@]}" \
               --draft --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
           else
             gh release edit "$existing" \
               --draft=true --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
-            gh release upload "$existing" "$RUNNER_TEMP/$ARCHIVE" --clobber
+            gh release upload "$existing" "${ASSETS[@]}" --clobber
           fi
 
           cat "$notes" >> "$GITHUB_STEP_SUMMARY"

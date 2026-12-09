@@ -57,3 +57,16 @@ dependencies {
 }
 
 tasks.test { useJUnitPlatform() }
+
+/** One runnable jar (`java -jar notemyshow-fake-server.jar`), with Netty's and logback's service files merged. */
+val fatJar by tasks.registering(Jar::class) {
+    archiveFileName = "notemyshow-fake-server.jar"
+    manifest { attributes["Main-Class"] = application.mainClass }
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    from(sourceSets.main.map { it.output })
+    from(configurations.runtimeClasspath.map { cp -> cp.map { if (it.isDirectory) it else zipTree(it) } }) {
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/MANIFEST.MF", "META-INF/versions/*/module-info.class", "module-info.class")
+    }
+    // Ktor and logback find their plugins through META-INF/services: keep every provider.
+    eachFile { if (path.startsWith("META-INF/services/")) duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+}
