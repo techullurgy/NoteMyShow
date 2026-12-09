@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.techullurgy.notemyshow.core.designsystem.organisms.ActionBar
 import com.techullurgy.notemyshow.core.designsystem.organisms.DateStrip
 import com.techullurgy.notemyshow.core.designsystem.organisms.HeroCarousel
 import com.techullurgy.notemyshow.core.designsystem.organisms.ShowTimesFlow
 import com.techullurgy.notemyshow.core.designsystem.templates.NmsScreen
+import com.techullurgy.notemyshow.core.designsystem.templates.NmsSplashScreen
 
 @ComponentPreviews
 @Composable
@@ -44,3 +47,12 @@ private fun NmsScreenPreview() = PreviewTheme {
         Text("Screen content", Modifier.fillMaxSize().padding(padding))
     }
 }
+
+/** The iOS / desktop splash; it is Ember in both themes, like the Android system splash. */
+@ScreenPreviews
+@Composable
+private fun SplashPreview() = PreviewTheme { NmsSplashScreen() }
+
+@Preview(name = "Desktop splash window", widthDp = 480, heightDp = 320)
+@Composable
+private fun DesktopSplashPreview() = PreviewTheme { NmsSplashScreen(logoSize = 128.dp) }

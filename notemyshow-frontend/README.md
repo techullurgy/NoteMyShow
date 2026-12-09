@@ -20,6 +20,19 @@ In the app, `NmsLogo` (`core/designsystem/atoms`) draws the same ticket. The pal
 `theme/Color.kt` comes from the icon: Ember `#FD5200`, its shadow EmberDeep `#B83B00`, and Paper
 white. Gold, Mint and Rose are kept only for ratings, success and errors.
 
+## Splash screens
+
+All show the ticket logo on Ember `#FD5200`, in light and dark theme alike.
+
+- **Android:** AndroidX SplashScreen (`res/values/splash.xml`, `Theme.NoteMyShow.Starting`) on every
+  API level from 24. `MainActivity` grows and fades the ticket out as it hands over to the app.
+- **iOS:** the native launch screen (`Info.plist` `UILaunchScreen` with the `LaunchBackground` colour
+  and `LaunchLogo` image), followed by the shared `SplashGate`. It draws the same frame and adds the
+  wordmark before it fades into the app.
+- **Desktop:** a borderless, centred splash window while Koin starts, then the main window.
+
+`brand/generate_icons.py` also generates the iOS launch assets.
+
 ## Source layout
 
 All builds are plain Gradle. `gradle/source-layout.gradle` (repository root) maps each source set to a

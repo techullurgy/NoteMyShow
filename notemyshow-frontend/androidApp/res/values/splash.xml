@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Launch theme: the ticket logo on the brand colour, in light and dark theme alike.
+        AndroidX SplashScreen draws the same splash on every API level from 24 (on 31+ it is the
+        system splash). MainActivity calls installSplashScreen(), which then switches to the app theme.
+    -->
+    <style name="Theme.NoteMyShow.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_ember</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenAnimationDuration">300</item>
+        <item name="postSplashScreenTheme">@style/Theme.NoteMyShow</item>
+    </style>
+</resources>

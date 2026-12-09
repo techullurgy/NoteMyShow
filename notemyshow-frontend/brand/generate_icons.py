@@ -137,6 +137,28 @@ def legacy(size, round_):
     return out
 
 
+def ios_launch():
+    """iOS launch screen: the ticket (the shared NmsLogo.Mark crop, 760 units) at 160 pt on Ember."""
+    assets = f"{FE}/iosApp/iosApp/Assets.xcassets"
+    with open(f"{SRC}/android_launchers/ic_launcher_foreground.svg") as f:
+        svg = f.read()
+    svg = svg.replace(f'viewBox="{-HALF} {-HALF} {VB} {VB}"', 'viewBox="-380 -380 760 760"')
+    os.makedirs(f"{assets}/LaunchLogo.imageset", exist_ok=True)
+    images = []
+    for scale in (1, 2, 3):
+        name = f"launch-logo@{scale}x.png"
+        png = cairosvg.svg2png(bytestring=svg.encode(), output_width=160 * scale, output_height=160 * scale)
+        Image.open(io.BytesIO(png)).save(f"{assets}/LaunchLogo.imageset/{name}", optimize=True)
+        images.append(f'    {{ "idiom" : "universal", "filename" : "{name}", "scale" : "{scale}x" }}')
+    write(f"{assets}/LaunchLogo.imageset/Contents.json",
+          '{\n  "images" : [\n' + ",\n".join(images) + '\n  ],\n  "info" : { "author" : "xcode", "version" : 1 }\n}\n')
+    r, g, b = (int(EMBER[i:i + 2], 16) for i in (1, 3, 5))
+    write(f"{assets}/LaunchBackground.colorset/Contents.json",
+          '{\n  "colors" : [\n    {\n      "idiom" : "universal",\n      "color" : {\n        "color-space" : "srgb",\n'
+          f'        "components" : {{ "red" : "0x{r:02X}", "green" : "0x{g:02X}", "blue" : "0x{b:02X}", "alpha" : "1.000" }}\n'
+          '      }\n    }\n  ],\n  "info" : { "author" : "xcode", "version" : 1 }\n}\n')
+
+
 def main():
     write(f"{RES}/drawable/ic_launcher_background.xml", background())
     write(f"{RES}/drawable/ic_launcher_foreground.xml", foreground())
@@ -158,6 +180,8 @@ def main():
               f'<path transform="rotate(-12)" fill="#fff" fill-rule="evenodd" d="{mono_path()}"/></svg>')
     Image.open(io.BytesIO(cairosvg.svg2png(bytestring=tinted.encode(), output_width=1024, output_height=1024))) \
         .convert("RGB").save(f"{ios}/app-icon-1024-tinted.png", optimize=True)
+
+    ios_launch()
 
     # Desktop packaging icons (the window icon is drawn from the shared vector at runtime).
     desk = f"{FE}/desktopApp/icons"
