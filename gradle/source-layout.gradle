@@ -49,7 +49,8 @@ def useFlatLayoutForKotlin = {
         if (mapped == null) return
         def dirs = dirsOf(mapped[0], mapped[1])
         sourceSet.kotlin.srcDir(dirs.code)
-        sourceSet.resources.srcDir(dirs.resources)
+        // On the JVM the Kotlin and Java source sets share one resource set: add the folder once.
+        if (!sourceSet.resources.srcDirs.contains(dirs.resources)) sourceSet.resources.srcDir(dirs.resources)
     }
 }
 
@@ -63,7 +64,7 @@ plugins.withId('java') {
         if (mapped == null) return
         def dirs = dirsOf(mapped[0], mapped[1])
         sourceSet.java.srcDir(dirs.code)
-        sourceSet.resources.srcDir(dirs.resources)
+        if (!sourceSet.resources.srcDirs.contains(dirs.resources)) sourceSet.resources.srcDir(dirs.resources)
     }
 }
 
@@ -82,7 +83,7 @@ plugins.withId('com.android.application') {
         def dirs = dirsOf(mapped[0], mapped[1])
         sourceSet.kotlin.srcDir(dirs.code)
         sourceSet.java.srcDir(dirs.code)
-        sourceSet.resources.srcDir(dirs.resources)
+        if (!sourceSet.resources.srcDirs.contains(dirs.resources)) sourceSet.resources.srcDir(dirs.resources)
         if (mapped[0] && mapped[1] == null) {
             sourceSet.manifest.srcFile('src/AndroidManifest.xml')
             sourceSet.res.srcDir('res')

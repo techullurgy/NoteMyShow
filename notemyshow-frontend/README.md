@@ -76,7 +76,8 @@ shared/src/com/techullurgy/notemyshow/
 The apps start with in-memory repositories (`AppConfig.useDemoData = true`). These cover the whole
 journey: the OTP is `123456`, and payment uses a test sheet that can succeed or fail.
 
-To use the backend (`docker compose up` in `notemyshow-backend`):
+To use the backend (`docker compose up` in `notemyshow-backend`), or the in-memory fake of it
+(`./gradlew run` in `notemyshow-fake-server`, on the same port):
 
 | App | How to point it at the backend |
 |---|---|

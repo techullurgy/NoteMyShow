@@ -15,6 +15,7 @@ The application demonstrates modern mobile development, complex custom UI implem
 | `notemyshow-common` | Kotlin Multiplatform contract shared by the clients and backend: DTOs, `ApiRoutes`, seat rules, pricing, sample catalogue | – |
 | `notemyshow-frontend` | Compose Multiplatform app for Android, iOS and Desktop | [`notemyshow-frontend/README.md`](notemyshow-frontend/README.md) |
 | `notemyshow-backend` | Spring Boot 4 WebFlux microservices | [`notemyshow-backend/README.md`](notemyshow-backend/README.md) |
+| `notemyshow-fake-server` | One in-memory Ktor server that behaves like the whole backend, built from the backend's own domain code | [`notemyshow-fake-server/README.md`](notemyshow-fake-server/README.md) |
 | `notemyshow-deployments` | Helm chart and infrastructure | – |
 
 The clients run on built-in demo data by default, so no backend is needed to try them. Images are

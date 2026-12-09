@@ -8,6 +8,12 @@ springCloud = "2026.0.0"
 kotlinx-serialization = "1.13.0"
 kotlinx-coroutines = "1.11.0"
 stripe-java = "34.2.0"
+# Ktor fake server (notemyshow-fake-server)
+ktor = "3.6.2"
+auth0-jwt = "4.6.2"
+logback = "1.6.8"
+commons-logging = "1.4.0"
+spring-security-crypto = "7.2.0"
 notemyshow-common = "1.0.0"
 
 [libraries]
@@ -40,6 +46,18 @@ kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 stripe-java = { module = "com.stripe:stripe-java", version.ref = "stripe-java" }
+
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
+ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
+ktor-server-cors = { module = "io.ktor:ktor-server-cors", version.ref = "ktor" }
+ktor-server-call-logging = { module = "io.ktor:ktor-server-call-logging", version.ref = "ktor" }
+ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
+java-jwt = { module = "com.auth0:java-jwt", version.ref = "auth0-jwt" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+commons-logging = { module = "commons-logging:commons-logging", version.ref = "commons-logging" }
+# Same BCrypt as auth-service (there the version comes from the Boot BOM).
+spring-security-crypto-standalone = { module = "org.springframework.security:spring-security-crypto", version.ref = "spring-security-crypto" }
+junit-bom = { module = "org.junit:junit-bom", version = "6.1.3" }
 
 [plugins]
 kotlinJvmPlugin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
