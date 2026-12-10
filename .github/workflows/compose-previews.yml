@@ -9,6 +9,8 @@ on:
       - main
     paths:
       - "**/src*/**/*.kt"
+      - ".github/scripts/render-previews.sh"
+      - ".github/workflows/compose-previews.yml"
 
 permissions:
   contents: write # create/edit the draft release and its asset
@@ -110,6 +112,7 @@ jobs:
             echo "- Commit: [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
             echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "- Updated: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "- Every preview is a \`PreviewParameterProvider\`: one PNG per state, per adaptive case (Compact, Medium and Expanded window widths in light and dark, plus large text); the state is named on a caption at the top of each image. File names are \`<Function>_<Case>_<hash>_<state index>.png\`, grouped by source package."
             echo "- Assets: \`$ARCHIVE\`, \`android-debug.apk\` (debug build, installable), \`notemyshow-fake-server.jar\` (\`java -jar\`, listens on :8080)"
             echo
             cat "$RUNNER_TEMP/previews/SUMMARY.md"

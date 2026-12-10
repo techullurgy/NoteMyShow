@@ -47,6 +47,33 @@ flat folder at the module root:
 | Compose resources | `composeResources/` |
 | Android app | `src/AndroidManifest.xml`, `res/`, `assets/` |
 
+## Previews
+
+Every component and screen has one `@Preview` function fed by a `PreviewParameterProvider`, so each
+state is a line in a provider rather than a new function (`core/designsystem/preview/PreviewSupport.kt`):
+
+```kotlin
+internal class LoginCases : CaseProvider<LoginState>(
+    "Empty" named LoginState(),
+    "Loading" named LoginState(loading = true),
+)
+
+@ScreenPreviews
+@Composable
+private fun LoginPreview(@PreviewParameter(LoginCases::class) case: PreviewCase<LoginState>) =
+    ScreenCase(case) { LoginContent(case.value, {}, {}, {}) }
+```
+
+- `@ScreenPreviews` renders each state in every adaptive case: the compact, medium and expanded window
+  widths, each in the light and the dark theme, plus large text on a phone.
+- `@ComponentPreviews` renders each state in the light theme, the dark theme and with large text.
+  Components use `"State" sample { ... }` cases and `ComponentCase`.
+- The state's name is drawn on a caption at the top of every image.
+
+The `Compose Previews` workflow renders all of them (`.github/scripts/render-previews.sh`, about 1,000
+PNGs) on every push to a branch other than `main`, and attaches them as `Previews-<branch>.zip` to the
+draft release `Previews-<branch>`. To render them locally, run `android preview render` for `:androidApp`.
+
 ## Architecture
 
 ```

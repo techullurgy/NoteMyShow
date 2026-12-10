@@ -63,7 +63,8 @@ for build in "${BUILDS[@]}"; do
       echo "::endgroup::"
       continue
     fi
-    mapfile -t FQNS < <(jq -r '.previews[].methodFqn' "$WORK/list.json")
+    # A function with several @Preview annotations is listed once per annotation: render it once.
+    mapfile -t FQNS < <(jq -r '[.previews[].methodFqn] | unique[]' "$WORK/list.json")
     echo "Found ${#FQNS[@]} preview(s)"
 
     results='[]'
@@ -80,10 +81,12 @@ for build in "${BUILDS[@]}"; do
       fi
     fi
 
-    count="$(jq 'length' <<< "$results")"
+    # Through files, not arguments: hundreds of images overflow the command line.
+    printf '%s' "$results" > "$WORK/results.json"
+    count="$(jq 'length' "$WORK/results.json")"
     total=$((total + count))
-    jq --arg build "$rel_build" --arg module "$gradle_path" --argjson listed "${#FQNS[@]}" --argjson results "$results" \
-      '. + [{build: $build, module: $module, listed: $listed, rendered: ($results | length), previews: $results}]' \
+    jq --arg build "$rel_build" --arg module "$gradle_path" --argjson listed "${#FQNS[@]}" --slurpfile results "$WORK/results.json" \
+      '. + [{build: $build, module: $module, listed: $listed, rendered: ($results[0] | length), previews: $results[0]}]' \
       "$WORK/manifest.json" > "$WORK/next.json" && mv "$WORK/next.json" "$WORK/manifest.json"
     echo "::endgroup::"
   done

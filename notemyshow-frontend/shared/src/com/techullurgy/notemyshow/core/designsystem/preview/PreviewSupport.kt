@@ -87,14 +87,14 @@ fun PreviewTheme(content: @Composable () -> Unit) {
 @Composable
 fun CaseFrame(name: String, fill: Boolean, content: @Composable () -> Unit) {
     PreviewTheme {
-        Column(Modifier.fillMaxSize()) {
+        Column(if (fill) Modifier.fillMaxSize() else Modifier) {
             Text(
                 name,
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 8.dp, vertical = 2.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelSmall,
             )
-            Box(if (fill) Modifier.weight(1f).fillMaxWidth() else Modifier.weight(1f, fill = false), content = { content() })
+            Box(if (fill) Modifier.weight(1f).fillMaxWidth() else Modifier, content = { content() })
         }
     }
 }
