@@ -97,9 +97,13 @@ cp "$WORK/manifest.json" "$OUT/previews.json"
   jq -r '.[] | "| `\(.build)` | `\(.module)` | \(.listed) | \(.rendered) |"' "$OUT/previews.json"
   echo
   if (( total > 0 )); then
+    # One line per preview function (a parameterised preview renders one image per state and
+    # adaptive case), so the notes stay far below GitHub's release-body limit.
     echo "<details><summary>Rendered previews</summary>"
     echo
-    jq -r '.[] | .module as $m | .previews[] | "- `\($m)` `\(.methodFqn)` → `\(.imagePath)`"' "$OUT/previews.json"
+    echo "| Preview | Images |"
+    echo "|---|---:|"
+    jq -r '.[] | .module as $m | .previews | group_by(.methodFqn)[] | "| `\($m)` `\(.[0].methodFqn)` | \(length) |"' "$OUT/previews.json"
     echo
     echo "</details>"
   else

@@ -30,78 +30,97 @@ import com.techullurgy.notemyshow.core.designsystem.atoms.Skeleton
 import com.techullurgy.notemyshow.core.designsystem.atoms.Tag
 import com.techullurgy.notemyshow.core.designsystem.theme.BrandColors
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
+import androidx.compose.ui.tooling.preview.PreviewParameter
+
+// Atoms: one image per state, each in the light and dark theme and with large text.
+
+internal class ButtonCases : CaseProvider<Sample>(
+    "Primary" sample { NmsButton("Pay now", {}, Modifier.fillMaxWidth()) },
+    "Primary with icon" sample { NmsButton("Continue with mobile", {}, Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Phone) },
+    "Primary disabled" sample { NmsButton("Pay now", {}, Modifier.fillMaxWidth(), enabled = false) },
+    "Primary loading" sample { NmsButton("Pay now", {}, Modifier.fillMaxWidth(), loading = true) },
+    "Outlined" sample { NmsOutlinedButton("Continue with mobile OTP", {}, Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Phone) },
+    "Text" sample { NmsTextButton("New here? Create an account", {}) },
+    "Text disabled" sample { NmsTextButton("Disabled", {}, enabled = false) },
+)
 
 @ComponentPreviews
 @Composable
-private fun ButtonsPreview() = ComponentPreview {
-    NmsButton("Pay now", {}, Modifier.fillMaxWidth())
-    NmsButton("Continue with mobile", {}, Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Phone)
-    NmsButton("Pay now", {}, Modifier.fillMaxWidth(), enabled = false)
-    NmsButton("Pay now", {}, Modifier.fillMaxWidth(), loading = true)
-    NmsOutlinedButton("Continue with mobile OTP", {}, Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Phone)
-    NmsTextButton("New here? Create an account", {})
-    NmsTextButton("Disabled", {}, enabled = false)
-}
+private fun ButtonsPreview(@PreviewParameter(ButtonCases::class) case: PreviewCase<Sample>) = ComponentCase(case)
+
+internal class ChipCases : CaseProvider<Sample>(
+    "Selected" sample { NmsChip("Tamil", selected = true, onClick = {}) },
+    "Unselected" sample { NmsChip("Hindi", selected = false, onClick = {}) },
+    "Group" sample {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            NmsChip("Tamil", selected = true, onClick = {})
+            NmsChip("Hindi", selected = false, onClick = {})
+            NmsChip("English", selected = false, onClick = {})
+        }
+    },
+)
 
 @ComponentPreviews
 @Composable
-private fun ChipsPreview() = ComponentPreview {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        NmsChip("Tamil", selected = true, onClick = {})
-        NmsChip("Hindi", selected = false, onClick = {})
-        NmsChip("English", selected = false, onClick = {})
-    }
-}
+private fun ChipsPreview(@PreviewParameter(ChipCases::class) case: PreviewCase<Sample>) = ComponentCase(case)
+
+internal class TextFieldCases : CaseProvider<Sample>(
+    "Empty" sample { NmsTextField("", {}, "E-mail", Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Email) },
+    "Filled" sample { NmsTextField("asha@example.com", {}, "E-mail", Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Email) },
+    "Error" sample {
+        NmsTextField("asha@", {}, "E-mail", Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Email, error = "Enter a valid e-mail")
+    },
+    "Password" sample { NmsTextField("secret123", {}, "Password", Modifier.fillMaxWidth(), isPassword = true) },
+    "Disabled" sample { NmsTextField("Locked", {}, "Disabled", Modifier.fillMaxWidth(), enabled = false) },
+)
 
 @ComponentPreviews
 @Composable
-private fun TextFieldsPreview() = ComponentPreview {
-    NmsTextField("", {}, "E-mail", Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Email)
-    NmsTextField("asha@example.com", {}, "E-mail", Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Email)
-    NmsTextField("asha@", {}, "E-mail", Modifier.fillMaxWidth(), leadingIcon = Icons.Filled.Email, error = "Enter a valid e-mail")
-    NmsTextField("secret123", {}, "Password", Modifier.fillMaxWidth(), isPassword = true)
-    NmsTextField("Locked", {}, "Disabled", Modifier.fillMaxWidth(), enabled = false)
-}
+private fun TextFieldsPreview(@PreviewParameter(TextFieldCases::class) case: PreviewCase<Sample>) = ComponentCase(case)
+
+internal class BadgeCases : CaseProvider<Sample>(
+    "Rating" sample { RatingBadge(8.76) },
+    "Rating with votes" sample { RatingBadge(7.4, votes = "12.5K") },
+    "Certificates" sample {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) { Certificate.entries.forEach { CertificateBadge(it) } }
+    },
+    "Tags" sample {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Tag("IMAX")
+            Tag("Dolby Atmos")
+            Tag("Cancellable")
+        }
+    },
+)
 
 @ComponentPreviews
 @Composable
-private fun BadgesPreview() = ComponentPreview {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        RatingBadge(8.76)
-        RatingBadge(7.4, votes = "12.5K")
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Certificate.entries.forEach { CertificateBadge(it) }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Tag("IMAX")
-        Tag("Dolby Atmos")
-        Tag("Cancellable")
-    }
-}
+private fun BadgesPreview(@PreviewParameter(BadgeCases::class) case: PreviewCase<Sample>) = ComponentCase(case)
+
+internal class PosterArtCases : CaseProvider<Sample>(
+    "With title" sample { PosterArt(null, PreviewData.movie.title, Modifier.width(120.dp).aspectRatio(2f / 3f)) },
+    "Without title" sample { PosterArt(null, PreviewData.movies[1].title, Modifier.width(120.dp).aspectRatio(2f / 3f), showTitle = false) },
+)
 
 @ComponentPreviews
 @Composable
-private fun PosterArtPreview() = ComponentPreview {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        PosterArt(null, PreviewData.movie.title, Modifier.width(120.dp).aspectRatio(2f / 3f))
-        PosterArt(null, PreviewData.movies[1].title, Modifier.width(120.dp).aspectRatio(2f / 3f), showTitle = false)
-    }
-}
+private fun PosterArtPreview(@PreviewParameter(PosterArtCases::class) case: PreviewCase<Sample>) = ComponentCase(case)
+
+internal class SkeletonCases : CaseProvider<Sample>(
+    "Block" sample { Skeleton(Modifier.fillMaxWidth().height(96.dp)) },
+    "Line" sample { Skeleton(Modifier.width(160.dp).height(24.dp)) },
+)
 
 @ComponentPreviews
 @Composable
-private fun SkeletonPreview() = ComponentPreview {
-    Skeleton(Modifier.fillMaxWidth().height(96.dp))
-    Skeleton(Modifier.width(160.dp).height(24.dp))
-}
+private fun SkeletonPreview(@PreviewParameter(SkeletonCases::class) case: PreviewCase<Sample>) = ComponentCase(case)
+
+internal class LogoCases : CaseProvider<Sample>(
+    "App icon, large" sample { NmsAppIconTile(96.dp) },
+    "App icon, small" sample { NmsAppIconTile(40.dp) },
+    "Mark on Ember" sample { Image(NmsLogo.Mark, null, Modifier.size(96.dp).background(BrandColors.Ember)) },
+)
 
 @ComponentPreviews
 @Composable
-private fun LogoPreview() = ComponentPreview {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        NmsAppIconTile(96.dp)
-        NmsAppIconTile(40.dp)
-        Image(NmsLogo.Mark, null, Modifier.size(96.dp).background(BrandColors.Ember))
-    }
-}
+private fun LogoPreview(@PreviewParameter(LogoCases::class) case: PreviewCase<Sample>) = ComponentCase(case)

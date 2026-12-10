@@ -1,179 +1,94 @@
 package com.techullurgy.notemyshow.feature.catalog.presentation
 
 import androidx.compose.runtime.Composable
-import com.techullurgy.notemyshow.common.dto.MovieShowsDto
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
-import com.techullurgy.notemyshow.common.dto.TheatreShowsDto
 import com.techullurgy.notemyshow.common.dto.TheatreSummaryDto
+import com.techullurgy.notemyshow.core.designsystem.preview.CaseProvider
+import com.techullurgy.notemyshow.core.designsystem.preview.PreviewCase
 import com.techullurgy.notemyshow.core.designsystem.preview.PreviewData
-import com.techullurgy.notemyshow.core.designsystem.preview.PreviewTheme
+import com.techullurgy.notemyshow.core.designsystem.preview.ScreenCase
 import com.techullurgy.notemyshow.core.designsystem.preview.ScreenPreviews
+import com.techullurgy.notemyshow.core.designsystem.preview.named
 import com.techullurgy.notemyshow.core.result.AppError
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.feature.catalog.domain.MovieFilter
 import com.techullurgy.notemyshow.feature.catalog.presentation.city.CityPickerContent
 import com.techullurgy.notemyshow.feature.catalog.presentation.city.CityPickerState
 import com.techullurgy.notemyshow.feature.catalog.presentation.common.CityListState
-import com.techullurgy.notemyshow.feature.catalog.presentation.common.DatedShowsState
 import com.techullurgy.notemyshow.feature.catalog.presentation.home.HomeContent
-import com.techullurgy.notemyshow.feature.catalog.presentation.moviedetails.MovieDetailsContent
-import com.techullurgy.notemyshow.feature.catalog.presentation.moviedetails.MovieDetailsState
-import com.techullurgy.notemyshow.feature.catalog.presentation.moviedetails.MovieTab
 import com.techullurgy.notemyshow.feature.catalog.presentation.movies.MoviesContent
 import com.techullurgy.notemyshow.feature.catalog.presentation.movies.MoviesState
-import com.techullurgy.notemyshow.feature.catalog.presentation.showpicker.ShowPickerContent
-import com.techullurgy.notemyshow.feature.catalog.presentation.theatredetails.TheatreDetailsContent
 import com.techullurgy.notemyshow.feature.catalog.presentation.theatres.TheatresContent
 
 private val city = PreviewData.city.name
 
 // --- Home ---
 
-@Composable
-private fun Home(movies: Async<List<MovieSummaryDto>>, theatres: Async<List<TheatreSummaryDto>>) =
-    PreviewTheme { HomeContent(movies, theatres, city, {}, {}, {}, {}, {}, {}, {}) }
+/** The two rails of the home screen, each loading, loaded or failed on its own. */
+internal class HomeRails(val movies: Async<List<MovieSummaryDto>>, val theatres: Async<List<TheatreSummaryDto>>)
+
+internal class HomeCases : CaseProvider<HomeRails>(
+    "Loaded" named HomeRails(Async.Success(PreviewData.movies), Async.Success(PreviewData.theatres)),
+    "Loading" named HomeRails(Async.Loading, Async.Loading),
+    "Movies loaded, theatres loading" named HomeRails(Async.Success(PreviewData.movies), Async.Loading),
+    "Movies failed, theatres loaded" named HomeRails(Async.Failure(AppError.Network), Async.Success(PreviewData.theatres)),
+    "Error" named HomeRails(Async.Failure(AppError.Network), Async.Failure(AppError.Network)),
+)
 
 @ScreenPreviews
 @Composable
-private fun HomePreview() = Home(Async.Success(PreviewData.movies), Async.Success(PreviewData.theatres))
-
-@ScreenPreviews
-@Composable
-private fun HomeLoadingPreview() = Home(Async.Loading, Async.Loading)
-
-@ScreenPreviews
-@Composable
-private fun HomeErrorPreview() = Home(Async.Failure(AppError.Network), Async.Failure(AppError.Network))
+private fun HomePreview(@PreviewParameter(HomeCases::class) case: PreviewCase<HomeRails>) =
+    ScreenCase(case) { HomeContent(case.value.movies, case.value.theatres, city, {}, {}, {}, {}, {}, {}, {}) }
 
 // --- Movies ---
 
 private val moviesLoaded = MoviesState(Async.Success(PreviewData.movies))
 
-@ScreenPreviews
-@Composable
-private fun MoviesPreview() = PreviewTheme { MoviesContent(moviesLoaded, {}, {}, {}, city) }
+internal class MoviesCases : CaseProvider<MoviesState>(
+    "Loaded" named moviesLoaded,
+    "Filtered by language" named moviesLoaded.copy(filter = MovieFilter(languages = setOf(PreviewData.movie.languages.first()))),
+    "Filtered by genre" named moviesLoaded.copy(filter = MovieFilter(genres = setOf(PreviewData.movie.genres.first()))),
+    "Searching" named moviesLoaded.copy(filter = MovieFilter(query = PreviewData.movie.title.take(3))),
+    "No matches" named moviesLoaded.copy(filter = MovieFilter(query = "zzz")),
+    "Loading" named MoviesState(),
+    "Error" named MoviesState(Async.Failure(AppError.Network)),
+)
 
 @ScreenPreviews
 @Composable
-private fun MoviesFilteredPreview() = PreviewTheme {
-    val language = PreviewData.movie.languages.first()
-    MoviesContent(moviesLoaded.copy(filter = MovieFilter(languages = setOf(language))), {}, {}, {}, city)
-}
-
-@ScreenPreviews
-@Composable
-private fun MoviesNoMatchesPreview() = PreviewTheme {
-    MoviesContent(moviesLoaded.copy(filter = MovieFilter(query = "zzz")), {}, {}, {}, city)
-}
-
-@ScreenPreviews
-@Composable
-private fun MoviesLoadingPreview() = PreviewTheme { MoviesContent(MoviesState(), {}, {}, {}, "") }
-
-@ScreenPreviews
-@Composable
-private fun MoviesErrorPreview() = PreviewTheme { MoviesContent(MoviesState(Async.Failure(AppError.Network)), {}, {}, {}, city) }
+private fun MoviesPreview(@PreviewParameter(MoviesCases::class) case: PreviewCase<MoviesState>) =
+    ScreenCase(case) { MoviesContent(case.value, {}, {}, {}, city) }
 
 // --- Theatres ---
 
-@ScreenPreviews
-@Composable
-private fun TheatresPreview() = PreviewTheme {
-    TheatresContent(CityListState(PreviewData.city.id, Async.Success(PreviewData.theatres)), {}, PreviewData.theatres[1].id, {}, {}, city)
-}
+internal class TheatresCases : CaseProvider<Pair<CityListState<TheatreSummaryDto>, String?>>(
+    "Loaded" named (CityListState(PreviewData.city.id, Async.Success(PreviewData.theatres)) to null),
+    "One selected" named (CityListState(PreviewData.city.id, Async.Success(PreviewData.theatres)) to PreviewData.theatres[1].id),
+    "Empty" named (CityListState(PreviewData.city.id, Async.Success(emptyList<TheatreSummaryDto>())) to null),
+    "Loading" named (CityListState<TheatreSummaryDto>() to null),
+    "Error" named (CityListState<TheatreSummaryDto>(items = Async.Failure(AppError.Network)) to null),
+)
 
 @ScreenPreviews
 @Composable
-private fun TheatresLoadingPreview() = PreviewTheme { TheatresContent(CityListState(), {}, null, {}, {}, city) }
-
-@ScreenPreviews
-@Composable
-private fun TheatresErrorPreview() = PreviewTheme {
-    TheatresContent(CityListState(items = Async.Failure(AppError.Network)), {}, null, {}, {}, city)
-}
+private fun TheatresPreview(@PreviewParameter(TheatresCases::class) case: PreviewCase<Pair<CityListState<TheatreSummaryDto>, String?>>) =
+    ScreenCase(case) { TheatresContent(case.value.first, {}, case.value.second, {}, {}, city) }
 
 // --- City picker ---
 
-@ScreenPreviews
-@Composable
-private fun CityPickerPreview() = PreviewTheme {
-    CityPickerContent(CityPickerState(Async.Success(PreviewData.cities), selectedId = PreviewData.city.id), {}, {})
-}
+private val cityPicker = CityPickerState(Async.Success(PreviewData.cities))
+
+internal class CityPickerCases : CaseProvider<CityPickerState>(
+    "Nothing selected" named cityPicker,
+    "City selected" named cityPicker.copy(selectedId = PreviewData.city.id),
+    "Searching" named cityPicker.copy(query = PreviewData.cities.last().name.take(3)),
+    "No results" named cityPicker.copy(query = "zzz"),
+    "Loading" named CityPickerState(),
+    "Error" named CityPickerState(Async.Failure(AppError.Network)),
+)
 
 @ScreenPreviews
 @Composable
-private fun CityPickerSearchPreview() = PreviewTheme {
-    CityPickerContent(CityPickerState(Async.Success(PreviewData.cities), query = PreviewData.cities.last().name.take(3)), {}, {})
-}
-
-@ScreenPreviews
-@Composable
-private fun CityPickerLoadingPreview() = PreviewTheme { CityPickerContent(CityPickerState(), {}, {}) }
-
-// --- Movie details ---
-
-@ScreenPreviews
-@Composable
-private fun MovieDetailsAboutPreview() = PreviewTheme {
-    MovieDetailsContent(MovieDetailsState(Async.Success(PreviewData.movieDetails)), {}, {}, {})
-}
-
-@ScreenPreviews
-@Composable
-private fun MovieDetailsCastPreview() = PreviewTheme {
-    MovieDetailsContent(MovieDetailsState(Async.Success(PreviewData.movieDetails), MovieTab.Cast), {}, {}, {})
-}
-
-@ScreenPreviews
-@Composable
-private fun MovieDetailsLoadingPreview() = PreviewTheme { MovieDetailsContent(MovieDetailsState(), {}, {}, {}) }
-
-@ScreenPreviews
-@Composable
-private fun MovieDetailsErrorPreview() = PreviewTheme {
-    MovieDetailsContent(MovieDetailsState(Async.Failure(AppError.NotFound)), {}, {}, {})
-}
-
-// --- Show picker ---
-
-private fun showsState(items: Async<List<TheatreShowsDto>>) = DatedShowsState(PreviewData.dates, PreviewData.today, items)
-
-@ScreenPreviews
-@Composable
-private fun ShowPickerPreview() = PreviewTheme {
-    ShowPickerContent(PreviewData.movie.title, showsState(Async.Success(PreviewData.theatreShows)), {}, {}, { _, _ -> })
-}
-
-@ScreenPreviews
-@Composable
-private fun ShowPickerEmptyPreview() = PreviewTheme {
-    ShowPickerContent(PreviewData.movie.title, showsState(Async.Success(emptyList())), {}, {}, { _, _ -> })
-}
-
-@ScreenPreviews
-@Composable
-private fun ShowPickerLoadingPreview() = PreviewTheme {
-    ShowPickerContent(PreviewData.movie.title, showsState(Async.Loading), {}, {}, { _, _ -> })
-}
-
-// --- Theatre details ---
-
-private fun theatreShows(items: Async<List<MovieShowsDto>>) = DatedShowsState(PreviewData.dates, PreviewData.today, items)
-
-@ScreenPreviews
-@Composable
-private fun TheatreDetailsPreview() = PreviewTheme {
-    TheatreDetailsContent(Async.Success(PreviewData.theatreDetails), theatreShows(Async.Success(PreviewData.movieShows)), {}, {}, {}, { _, _, _ -> })
-}
-
-@ScreenPreviews
-@Composable
-private fun TheatreDetailsNoShowsPreview() = PreviewTheme {
-    TheatreDetailsContent(Async.Success(PreviewData.theatreDetails), theatreShows(Async.Success(emptyList())), {}, {}, null, { _, _, _ -> })
-}
-
-@ScreenPreviews
-@Composable
-private fun TheatreDetailsErrorPreview() = PreviewTheme {
-    TheatreDetailsContent(Async.Failure(AppError.Network), theatreShows(Async.Loading), {}, {}, {}, { _, _, _ -> })
-}
+private fun CityPickerPreview(@PreviewParameter(CityPickerCases::class) case: PreviewCase<CityPickerState>) =
+    ScreenCase(case) { CityPickerContent(case.value, {}, {}) }
