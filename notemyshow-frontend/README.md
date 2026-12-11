@@ -70,9 +70,12 @@ private fun LoginPreview(@PreviewParameter(LoginCases::class) case: PreviewCase<
   Components use `"State" sample { ... }` cases and `ComponentCase`.
 - The state's name is drawn on a caption at the top of every image.
 
-The `Compose Previews` workflow renders all of them (`.github/scripts/render-previews.sh`, about 1,000
-PNGs) on every push to a branch other than `main`, and attaches them as `Previews-<branch>.zip` to the
-draft release `Previews-<branch>`. To render them locally, run `android preview render` for `:androidApp`.
+The `Branch Release` workflow (`.github/workflows/branch-release.yml`) renders all of them
+(`.github/scripts/render-previews.sh`, about 1,000 PNGs) on every push to a branch other than `main`. It
+also builds the debug APK, the iOS simulator app, the desktop installers (`.deb`, `.dmg`, `.msi`) and the
+fake-server jar, and once every job has passed puts all of them on the branch's single draft release,
+`Builds-<branch>` (previews as `Previews-<branch>.zip`). To render previews locally, run
+`android preview render` for `:androidApp`.
 
 ## Architecture
 

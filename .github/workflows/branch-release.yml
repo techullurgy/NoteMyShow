@@ -1,0 +1,293 @@
+name: Branch Release
+
+# For every branch except main this keeps exactly one draft release, named Builds-<branch>, holding
+# every build output of the app (updated on each push, only once every job below has passed):
+#   - android-debug.apk                       debug APK of the Android app
+#   - NoteMyShow-ios-simulator-debug.app.zip  debug iOS app for the simulator
+#   - notemyshow-desktop-<os>.{deb,dmg,msi}   JVM desktop installers (Linux, macOS, Windows)
+#   - Previews-<branch>.zip                   Compose previews rendered by the Android CLI
+#   - notemyshow-fake-server.jar              monolithic fake backend (java -jar, :8080)
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - "notemyshow-frontend/**"
+      - "notemyshow-common/**"
+      - "notemyshow-backend/**"
+      - "notemyshow-fake-server/**"
+      - "gradle/**"
+      - ".github/scripts/**"
+      - ".github/workflows/branch-release.yml"
+
+permissions:
+  contents: write # create/edit the draft release and its assets
+
+concurrency:
+  # One run per branch; a newer push supersedes an older one.
+  group: branch-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  previews:
+    name: Previews, Android APK, fake-server jar
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/.android-sdk
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/.android-sdk
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Derive release names
+        id: names
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # Tag and asset names cannot hold "/", so feature/x becomes feature-x.
+          safe="$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
+          echo "zip=Previews-$safe.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install Android CLI
+        run: |
+          curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Download Android SDK
+        run: |
+          compile_sdk="$(sed -n 's/^android-compileSdk *= *"\(.*\)"/\1/p' gradle/app.versions.toml)"
+          compile_sdk_minor="$(sed -n 's/^android-compileSdkMinor *= *"\(.*\)"/\1/p' gradle/app.versions.toml)"
+          mkdir -p "$ANDROID_HOME"
+          # build-tools: the default revision of the Android Gradle Plugin in the catalog.
+          android --sdk="$ANDROID_HOME" sdk install platform-tools \
+            "platforms/android-${compile_sdk}.${compile_sdk_minor:-0}" build-tools/36.0.0
+          android --sdk="$ANDROID_HOME" sdk list
+          # The committed local.properties points at a developer machine; point every Gradle
+          # build at the SDK just installed (this checkout only, nothing is committed).
+          find . -name settings.gradle.kts -not -path '*/build/*' | while read -r settings; do
+            echo "sdk.dir=$ANDROID_HOME" > "$(dirname "$settings")/local.properties"
+          done
+
+      - name: Render all previews
+        run: .github/scripts/render-previews.sh "$RUNNER_TEMP/previews"
+
+      - name: Build debug APK
+        working-directory: notemyshow-frontend
+        run: |
+          ./gradlew --no-daemon :androidApp:assembleDebug
+          apk="$(find androidApp/build/outputs/apk/debug -name '*.apk' | head -n1)"
+          test -n "$apk"
+          cp "$apk" "$RUNNER_TEMP/android-debug.apk"
+
+      - name: Build fake-server jar
+        working-directory: notemyshow-fake-server
+        run: |
+          ./gradlew --no-daemon fatJar
+          cp build/libs/notemyshow-fake-server.jar "$RUNNER_TEMP/notemyshow-fake-server.jar"
+
+      - name: Package previews
+        env:
+          # Not "ZIP": Info-ZIP reads $ZIP as default options, which misplaces the archive.
+          ARCHIVE: ${{ steps.names.outputs.zip }}
+        run: |
+          cd "$RUNNER_TEMP/previews"
+          zip -qr "$RUNNER_TEMP/$ARCHIVE" .
+          unzip -l "$RUNNER_TEMP/$ARCHIVE"
+          mkdir -p "$RUNNER_TEMP/out"
+          mv "$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/android-debug.apk" \
+             "$RUNNER_TEMP/notemyshow-fake-server.jar" "$RUNNER_TEMP/out/"
+          cp SUMMARY.md "$RUNNER_TEMP/out/SUMMARY.md"
+
+      - name: Upload assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: assets-linux
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  desktop:
+    name: Desktop ${{ matrix.format }} (${{ matrix.os }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, runner: ubuntu-latest, format: deb, task: packageDeb }
+          - { os: macos, runner: macos-latest, format: dmg, task: packageDmg }
+          - { os: windows, runner: windows-latest, format: msi, task: packageMsi }
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Point Gradle at this runner's Android SDK
+        shell: bash
+        run: |
+          # The committed local.properties names a developer machine; overwrite it in this checkout.
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          sdk="${sdk//\\//}"
+          echo "sdk.dir=$sdk" > notemyshow-frontend/local.properties
+
+      - name: Package desktop app
+        working-directory: notemyshow-frontend
+        shell: bash
+        run: |
+          ./gradlew --no-daemon :desktopApp:${TASK}
+          out="$(find desktopApp/build/compose/binaries -type f -name "*.$FORMAT" | head -n1)"
+          test -n "$out"
+          mkdir -p "$RUNNER_TEMP/out"
+          cp "$out" "$RUNNER_TEMP/out/notemyshow-desktop-${{ matrix.os }}.$FORMAT"
+        env:
+          FORMAT: ${{ matrix.format }}
+          TASK: ${{ matrix.task }}
+
+      - name: Upload assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: assets-desktop-${{ matrix.os }}
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  ios:
+    name: iOS simulator app
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Point Gradle at this runner's Android SDK
+        shell: bash
+        run: |
+          # The committed local.properties names a developer machine; overwrite it in this checkout.
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          sdk="${sdk//\\//}"
+          echo "sdk.dir=$sdk" > notemyshow-frontend/local.properties
+
+      - name: Build debug app for the simulator
+        working-directory: notemyshow-frontend/iosApp
+        run: |
+          # The Run Script phase builds the Kotlin framework with Gradle (embedAndSignAppleFrameworkForXcode).
+          xcodebuild -project iosApp.xcodeproj -target iosApp \
+            -configuration Debug -sdk iphonesimulator -arch arm64 \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+          app="$(find build/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -n1)"
+          test -n "$app"
+          mkdir -p "$RUNNER_TEMP/out"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/out/NoteMyShow-ios-simulator-debug.app.zip"
+
+      - name: Upload assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: assets-ios
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: [previews, desktop, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download assets
+        uses: actions/download-artifact@v8
+        with:
+          path: assets
+          pattern: assets-*
+          merge-multiple: true
+
+      - name: Create or update the branch's draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # Tag and asset names cannot hold "/", so feature/x becomes feature-x.
+          safe="$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
+          RELEASE="Builds-$safe"
+          LEGACY="Previews-$safe"
+          ls -l assets
+
+          notes=notes.md
+          {
+            echo "Build outputs of \`$BRANCH\`, one draft release per branch, replaced on every push."
+            echo
+            echo "- Commit: [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
+            echo "- Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Updated: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "| Asset | What it is |"
+            echo "| --- | --- |"
+            echo "| \`android-debug.apk\` | Debug APK of the Android app |"
+            echo "| \`NoteMyShow-ios-simulator-debug.app.zip\` | Debug iOS app for the simulator (unzip, drag onto a running simulator) |"
+            echo "| \`notemyshow-desktop-linux.deb\`, \`-macos.dmg\`, \`-windows.msi\` | JVM desktop installers |"
+            echo "| \`Previews-$safe.zip\` | Compose previews rendered with the Android CLI: one PNG per state and adaptive case (Compact, Medium, Expanded; light, dark, large text), the state named on a caption at the top |"
+            echo "| \`notemyshow-fake-server.jar\` | Monolithic fake backend: \`java -jar\`, listens on :8080 |"
+            echo
+            cat assets/SUMMARY.md
+          } > "$notes"
+          rm assets/SUMMARY.md
+
+          # Drafts have no tag yet, so find them by name. Collect every draft of this branch
+          # (current and legacy names), newest first.
+          mapfile -t found < <(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+            --jq "[.[] | select(.draft and (.name == \"$RELEASE\" or .name == \"$LEGACY\"))] | sort_by(.created_at) | reverse | .[] | \"\(.id) \(.name)\"")
+
+          keep=""
+          for entry in "${found[@]}"; do
+            id="${entry%% *}"; name="${entry#* }"
+            if [ -z "$keep" ] && [ "$name" = "$RELEASE" ]; then keep="$id"; fi
+          done
+          if [ -z "$keep" ]; then
+            # Nothing under the new name yet: adopt the newest legacy draft, if any.
+            first="${found[0]:-}"; keep="${first%% *}"
+          fi
+
+          if [ -z "$keep" ]; then
+            gh release create "$RELEASE" assets/* \
+              --draft --title "$RELEASE" --notes-file "$notes" --target "$GITHUB_SHA"
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$keep" \
+              -f name="$RELEASE" -F draft=true -f target_commitish="$GITHUB_SHA" \
+              -F body=@"$notes" --silent
+            # Replace the asset set so nothing stale (renamed or retired files) stays behind.
+            gh api "repos/$GITHUB_REPOSITORY/releases/$keep/assets?per_page=100" --jq '.[].id' |
+              while read -r asset; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset" --silent; done
+            tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/$keep" --jq .tag_name)"
+            gh release upload "$tag" assets/* --clobber
+          fi
+
+          # Exactly one draft per branch: drop every other draft carrying this branch's names.
+          for entry in "${found[@]}"; do
+            id="${entry%% *}"
+            [ "$id" = "$keep" ] || gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id" --silent
+          done
+
+          cat "$notes" >> "$GITHUB_STEP_SUMMARY"
