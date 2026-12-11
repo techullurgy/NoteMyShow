@@ -19,7 +19,7 @@ r2dbcMysql = "1.4.3"
 r2dbcPostgresql = "1.1.3.RELEASE"
 testcontainers = "2.0.5"
 testcontainerRedis = "1.6.4"
-awss3 = "2.60.1"
+awss3 = "2.60.4"
 
 [libraries]
 spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
