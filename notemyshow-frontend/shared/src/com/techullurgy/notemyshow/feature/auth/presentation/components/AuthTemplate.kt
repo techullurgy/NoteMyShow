@@ -29,10 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
+import com.techullurgy.notemyshow.core.designsystem.theme.eyebrow
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsAppIconTile
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsLogo
 import com.techullurgy.notemyshow.core.designsystem.theme.BrandColors
-import com.techullurgy.notemyshow.core.designsystem.theme.EyebrowStyle
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 
 /**
@@ -61,7 +61,7 @@ fun AuthTemplate(
                     BrandMark()
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text(eyebrow.uppercase(), style = EyebrowStyle, color = MaterialTheme.colorScheme.primary)
+                    Text(eyebrow.uppercase(), style = MaterialTheme.typography.eyebrow, color = MaterialTheme.colorScheme.primary)
                     Text(title, style = MaterialTheme.typography.headlineMedium)
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

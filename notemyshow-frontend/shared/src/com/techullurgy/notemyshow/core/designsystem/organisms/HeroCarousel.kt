@@ -25,11 +25,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.techullurgy.notemyshow.core.designsystem.theme.eyebrow
 import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
 import com.techullurgy.notemyshow.core.designsystem.atoms.CertificateBadge
 import com.techullurgy.notemyshow.core.designsystem.atoms.PosterArt
 import com.techullurgy.notemyshow.core.designsystem.atoms.RatingBadge
-import com.techullurgy.notemyshow.core.designsystem.theme.EyebrowStyle
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlin.math.absoluteValue
@@ -71,7 +71,7 @@ fun HeroCarousel(
                     )
                 )
                 Column(Modifier.align(Alignment.BottomStart).padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("FEATURED", style = EyebrowStyle, color = MaterialTheme.colorScheme.primary)
+                    Text("FEATURED", style = MaterialTheme.typography.eyebrow, color = MaterialTheme.colorScheme.primary)
                     Text(movie.title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                         RatingBadge(movie.rating)

@@ -17,10 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.dp
+import com.techullurgy.notemyshow.core.designsystem.theme.eyebrow
 import com.techullurgy.notemyshow.core.designsystem.atoms.NmsAppIconTile
 import com.techullurgy.notemyshow.common.dto.MovieSummaryDto
 import com.techullurgy.notemyshow.common.dto.TheatreSummaryDto
-import com.techullurgy.notemyshow.core.designsystem.theme.EyebrowStyle
 import com.techullurgy.notemyshow.core.designsystem.theme.Spacing
 import com.techullurgy.notemyshow.core.result.Async
 import com.techullurgy.notemyshow.core.viewmodel.componentViewModel
@@ -85,7 +85,7 @@ internal fun HomeContent(
         ) {
             NmsAppIconTile(40.dp)
             Column(Modifier.weight(1f)) {
-                Text("NOTEMYSHOW", style = EyebrowStyle, color = MaterialTheme.colorScheme.primary)
+                Text("NOTEMYSHOW", style = MaterialTheme.typography.eyebrow, color = MaterialTheme.colorScheme.primary)
                 Text("What are we watching?", style = MaterialTheme.typography.headlineSmall)
             }
             CityChip(cityLabel, onChangeCity)

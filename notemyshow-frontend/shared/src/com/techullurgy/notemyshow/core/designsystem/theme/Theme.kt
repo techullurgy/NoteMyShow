@@ -34,7 +34,7 @@ fun NoteMyShowTheme(
     ) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = NmsTypography,
+            typography = rememberNmsTypography(),
             shapes = NmsShapes,
             content = content,
         )
