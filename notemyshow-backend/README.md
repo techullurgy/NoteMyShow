@@ -117,3 +117,10 @@ Set the printed `whsec_…` as `STRIPE_WEBHOOK_SECRET`.
 > variables. Map it to the variables above, and add Cassandra, before deploying this version.
 
 See `api_docs.md` for the endpoints and `db_docs.md` for the data model.
+
+## Building part of the backend
+
+All ten Gradle modules load by default. To load only some, copy `settings.local.properties.example` to
+`settings.local.properties` (git-ignored) in this folder, e.g. `modules=booking-service, payment-service`.
+Only those modules plus what they depend on (every service except the gateway pulls in `platform`) are
+included. Delete the file to load everything again. The logic lives in `../gradle/local-modules.settings.gradle.kts`.

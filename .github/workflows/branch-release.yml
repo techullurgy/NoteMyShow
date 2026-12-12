@@ -148,6 +148,10 @@ jobs:
           sdk="${sdk//\\//}"
           echo "sdk.dir=$sdk" > notemyshow-frontend/local.properties
 
+      - name: Load only the modules this job needs
+        shell: bash
+        run: echo "modules=desktopApp" > notemyshow-frontend/settings.local.properties
+
       - name: Package desktop app
         working-directory: notemyshow-frontend
         shell: bash
@@ -192,6 +196,9 @@ jobs:
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           sdk="${sdk//\\//}"
           echo "sdk.dir=$sdk" > notemyshow-frontend/local.properties
+
+      - name: Load only the modules this job needs
+        run: echo "modules=shared" > notemyshow-frontend/settings.local.properties
 
       - name: Build debug app for the simulator
         working-directory: notemyshow-frontend/iosApp

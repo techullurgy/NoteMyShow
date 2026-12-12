@@ -77,6 +77,22 @@ fake-server jar, and once every job has passed puts all of them on the branch's 
 `Builds-<branch>` (previews as `Previews-<branch>.zip`). To render previews locally, run
 `android preview render` for `:androidApp`.
 
+## Building part of the project
+
+By default Gradle loads every module (`androidApp`, `desktopApp`, `shared`, `webApp`). To load only some,
+copy `settings.local.properties.example` to `settings.local.properties` (git-ignored) next to
+`settings.gradle.kts`:
+
+```properties
+modules=desktopApp
+```
+
+Only the listed modules are included, plus the modules they depend on (`shared` here), so a desktop build
+does not configure the Android app or the web toolchain. Sync the IDE, or just run Gradle again. Delete the
+file to get everything back. CI follows the same idea: the Android job uses no file and builds everything,
+the desktop and iOS jobs write one with just their module. `notemyshow-backend` supports the same file
+(`modules=booking-service` loads `booking-service` and `platform`).
+
 ## Architecture
 
 ```

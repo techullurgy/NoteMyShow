@@ -1,0 +1,8 @@
+# Copy to settings.local.properties (git-ignored) to load only part of this build.
+# Without that file every module is included, which is what a fresh clone gets.
+#
+# Only these modules are included, plus every module they depend on (services pull in platform).
+# Separate names with commas and/or spaces. Modules: platform, gateway-service, auth-service,
+# user-service, movie-service, theatre-service, show-service, booking-service, payment-service,
+# notification-service. Put "#" comments on their own line.
+modules=booking-service, payment-service

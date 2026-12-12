@@ -1,0 +1,9 @@
+# Copy to settings.local.properties (git-ignored) to load only part of this build.
+# Without that file every module is included, which is what CI's Android job and a fresh clone get.
+#
+# Only these modules are included, plus every module they depend on (project(":…") references in their
+# build.gradle.kts). Separate names with commas and/or spaces. Modules: androidApp, desktopApp, shared, webApp.
+# Put "#" comments on their own line.
+#
+# Desktop only: needs neither the Android SDK nor the web toolchain.
+modules=desktopApp

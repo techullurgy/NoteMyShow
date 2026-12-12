@@ -9,3 +9,6 @@ node_modules/
 .env*
 .next/
 .DS_Store
+
+# Personal module selection for settings.gradle.kts (see settings.local.properties.example)
+*.local.properties
